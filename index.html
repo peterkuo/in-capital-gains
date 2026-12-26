@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#f5f3ec">
+  <meta name="description" content="India STCG &amp; LTCG Capital Gains Tax Calculator — post-Budget 2024-25 rates for Equity (20% STCG, 12.5% LTCG above ₹1.25L) and Property (12.5% flat vs 20% CII indexed).">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="IN STCG &amp; LTCG Tax Calc">
+  <meta property="og:description" content="Calculate India post-Budget 2024-25 capital gains tax on Equity and Property offline with CII indexation comparison.">
+  <title>IN STCG &amp; LTCG Tax Calc</title>
+  <!-- web:head -->
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icons/app-192.png">
+  <link rel="apple-touch-icon" href="./icons/app-180.png">
+  <link rel="stylesheet" href="./style.css">
+  <script defer src="./version.js"></script>
+  <script defer src="./locales.js"></script>
+  <script defer src="./calc.js"></script>
+  <script defer src="./app.js"></script>
+  <script defer src="./site.js"></script>
+  <script defer src="./download.js"></script>
+  <script defer src="./versions.js"></script>
+  <!-- /web:head -->
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <div class="brand">
+        <div class="title-row">
+          <strong id="appTitle">IN STCG &amp; LTCG Tax Calc</strong>
+          <span class="region-badge" data-text="regionBadge">IN Only</span>
+        </div>
+        <span class="ver-wrap" dir="ltr">
+          <small id="version"></small>
+          <small class="beta-tag">· Beta</small>
+          <small class="byline">by TaiOne</small>
+        </span>
+      </div>
+      <div class="top-actions">
+        <select id="language" aria-label="Language"></select>
+        <button id="help" type="button" aria-label="Help" aria-haspopup="dialog">?</button>
+      </div>
+    </header>
+
+    <section class="card hero-card" aria-live="polite">
+      <div class="hero-head">
+        <span class="label" data-text="heroLabel">Estimated Capital Gains Tax</span>
+        <span id="statusPill" class="status-pill" data-status="ltcg">LTCG · 12.5%</span>
+      </div>
+      <div class="hero-metric">
+        <output id="totalTaxValue" dir="ltr">₹0</output>
+        <span id="effectiveRateText" class="sub-metric"></span>
+      </div>
+      <div class="hero-foot">
+        <span id="heroFootLabel" class="muted">Taxable gain</span>
+        <strong id="heroFootValue" class="num" dir="ltr">₹0</strong>
+      </div>
+    </section>
+
+    <section class="card controls-card">
+      <div class="field">
+        <span class="label" data-text="assetLabel">Asset category</span>
+        <div class="seg-grid-2" role="group">
+          <button type="button" class="seg-btn" data-asset="equity">
+            <strong data-text="assetEquity">Listed Equity / MF</strong>
+            <small data-text="assetEquitySub">STT paid · 12m cutoff</small>
+          </button>
+          <button type="button" class="seg-btn" data-asset="property">
+            <strong data-text="assetProperty">Property (Real Estate)</strong>
+            <small data-text="assetPropertySub">Land / Flat · 24m cutoff</small>
+          </button>
+        </div>
+      </div>
+
+      <div class="field">
+        <span class="label" data-text="termLabel">Holding period</span>
+        <div class="seg-grid-2" role="group">
+          <button type="button" class="seg-btn" data-term="stcg">
+            <strong data-text="termStcg">Short-Term (STCG)</strong>
+            <small id="termStcgSub" data-text="termEquityShort">&lt; 12 months · 20%</small>
+          </button>
+          <button type="button" class="seg-btn" data-term="ltcg">
+            <strong data-text="termLtcg">Long-Term (LTCG)</strong>
+            <small id="termLtcgSub" data-text="termEquityLong">≥ 12 months · 12.5%</small>
+          </button>
+        </div>
+      </div>
+
+      <div class="num-grid">
+        <div class="field">
+          <label for="purchaseInput" class="label" data-text="purchaseLabel">Purchase value (₹)</label>
+          <div class="stepper">
+            <button id="purchaseDown" type="button" aria-label="Decrease purchase value">−50k</button>
+            <input id="purchaseInput" type="number" inputmode="numeric" min="0" max="10000000000" step="10000" value="1000000">
+            <button id="purchaseUp" type="button" aria-label="Increase purchase value">+50k</button>
+          </div>
+          <small id="purchaseShort" class="muted num"></small>
+        </div>
+
+        <div class="field">
+          <label for="saleInput" class="label" data-text="saleLabel">Sale value (₹)</label>
+          <div class="stepper">
+            <button id="saleDown" type="button" aria-label="Decrease sale value">−50k</button>
+            <input id="saleInput" type="number" inputmode="numeric" min="0" max="10000000000" step="10000" value="1500000">
+            <button id="saleUp" type="button" aria-label="Increase sale value">+50k</button>
+          </div>
+          <small id="saleShort" class="muted num"></small>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="expensesInput" class="label" data-text="expensesLabel">Transfer / improvement cost (₹)</label>
+        <div class="stepper">
+          <button id="expensesDown" type="button" aria-label="Decrease costs">−10k</button>
+          <input id="expensesInput" type="number" inputmode="numeric" min="0" max="10000000000" step="5000" value="0">
+          <button id="expensesUp" type="button" aria-label="Increase costs">+10k</button>
+        </div>
+        <small id="expensesShort" class="muted num"></small>
+      </div>
+
+      <div id="equityLtcgPanel" class="rule-panel">
+        <span class="label" data-text="exemptionLabel">Annual ₹1,25,000 LTCG exemption (Sec 112A)</span>
+        <div class="mode-row" role="group">
+          <button type="button" class="mode-btn" data-exemption="yes" data-text="exemptionYes">Apply ₹1.25L exemption</button>
+          <button type="button" class="mode-btn" data-exemption="no" data-text="exemptionNo">Already exhausted (₹0)</button>
+        </div>
+      </div>
+
+      <div id="propertyStcgPanel" class="rule-panel" hidden>
+        <span class="label" data-text="slabLabel">Income tax slab rate (STCG)</span>
+        <div class="slab-row" role="group">
+          <button type="button" class="pill-sm" data-slab="0">0%</button>
+          <button type="button" class="pill-sm" data-slab="5">5%</button>
+          <button type="button" class="pill-sm" data-slab="10">10%</button>
+          <button type="button" class="pill-sm" data-slab="15">15%</button>
+          <button type="button" class="pill-sm" data-slab="20">20%</button>
+          <button type="button" class="pill-sm" data-slab="30">30%</button>
+        </div>
+      </div>
+
+      <div id="propertyLtcgPanel" class="rule-panel" hidden>
+        <span class="label" data-text="cutoffLabel">Property acquired before 23 July 2024?</span>
+        <div class="mode-row" role="group">
+          <button type="button" class="mode-btn" data-cutoff="before" data-text="cutoffBefore">Yes — compare 12.5% vs 20% indexed</button>
+          <button type="button" class="mode-btn" data-cutoff="after" data-text="cutoffAfter">No (≥ 23 Jul 2024) — 12.5% only</button>
+        </div>
+        <div id="ciiSelectors" class="num-grid">
+          <div class="field">
+            <label for="purchaseFy" class="label" data-text="purchaseFyLabel">Purchase FY (CII)</label>
+            <select id="purchaseFy"></select>
+          </div>
+          <div class="field">
+            <label for="saleFy" class="label" data-text="saleFyLabel">Sale FY (CII)</label>
+            <select id="saleFy"></select>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card chart-card">
+      <div class="chart-head">
+        <h2 id="chartTitle" class="chart-title" data-text="chartTitleSplit">Gain &amp; Tax Breakdown</h2>
+        <div id="chartLegend" class="legend">
+          <span class="leg-item"><i class="swatch swatch-exempt"></i><span data-text="legendExempt">Exempt / Indexed</span></span>
+          <span class="leg-item"><i class="swatch swatch-kept"></i><span data-text="legendKept">Net gain kept</span></span>
+          <span class="leg-item"><i class="swatch swatch-tax"></i><span data-text="legendTax">Tax payable</span></span>
+        </div>
+      </div>
+
+      <div class="svg-wrap">
+        <svg id="taxSvg" viewBox="0 0 640 164" role="img" aria-label="Capital gains tax breakdown chart"></svg>
+      </div>
+
+      <p id="indexedLossNotice" class="note-banner" data-text="indexedLossNote" hidden></p>
+
+      <div class="breakdown-grid">
+        <div class="bd-cell">
+          <span data-text="bdGrossLabel">Gross gain</span>
+          <strong id="bdGrossGain" class="num" dir="ltr">₹0</strong>
+        </div>
+        <div class="bd-cell">
+          <span id="bdReliefLabel" data-text="bdReliefExempt">Sec 112A exemption</span>
+          <strong id="bdReliefVal" class="num" dir="ltr">₹0</strong>
+        </div>
+        <div class="bd-cell">
+          <span data-text="bdTaxableLabel">Taxable gain</span>
+          <strong id="bdTaxable" class="num" dir="ltr">₹0</strong>
+        </div>
+        <div class="bd-cell">
+          <span id="bdTaxSplitLabel" data-text="bdTaxSplitLabel">Base tax + 4% Cess</span>
+          <strong id="bdTaxSplit" class="num accent-text" dir="ltr">₹0</strong>
+        </div>
+      </div>
+
+      <div class="action-row">
+        <button id="copySummary" type="button" class="btn-secondary">
+          <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          <span data-text="copySummary">Copy summary</span>
+        </button>
+        <button id="resetBtn" type="button" class="btn-ghost" data-text="reset">Reset</button>
+      </div>
+      <p id="disclaimerShort" class="disclaimer" data-text="disclaimerShort"></p>
+    </section>
+  </main>
+
+  <dialog aria-labelledby="guide">
+    <form method="dialog">
+      <h2 id="guide" data-text="help">Help &amp; Tax Rules</h2>
+      <button id="close" aria-label="Close">×</button>
+    </form>
+
+    <button id="share" type="button" class="btn-secondary share-dialog-btn">
+      <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>
+      <span data-text="share">Share this calculator</span>
+    </button>
+
+    <section class="help-section">
+      <h3 data-text="cessHeading">Health &amp; Education Cess (4%)</h3>
+      <div class="rule-list" role="group">
+        <button type="button" class="rule-btn" data-cess="yes" data-text="cessOn">Include 4% Cess (Standard IT Act)</button>
+        <button type="button" class="rule-btn" data-cess="no" data-text="cessOff">Base rate only (Exclude 4% Cess)</button>
+      </div>
+      <p data-text="cessNote"></p>
+    </section>
+
+    <section class="help-section">
+      <h3 data-text="rulesHeading">Post-Budget 2024-25 Official Rules</h3>
+      <p data-text="rulesEquity"></p>
+      <p data-text="rulesProperty"></p>
+      <p data-text="rulesCii"></p>
+    </section>
+
+    <section class="help-section">
+      <h3 data-text="regionHeading">Applicable Region &amp; Disclaimer</h3>
+      <p data-text="regionNotice"></p>
+    </section>
+
+    <!-- web:install -->
+    <button id="update" type="button" data-text="checkUpdate" hidden>Check for updates and install</button>
+    <p data-text="browserUpdates"></p>
+    <span id="updateStatus" role="status"></span>
+    <a id="offline" href="./offline.html" download="in-capital-gains.html">
+      <span data-text="download">Download offline HTML</span> <small dir="ltr">Ctrl+S · ⌘S</small>
+    </a>
+    <p data-text="downloadHelp"></p>
+    <details id="versions">
+      <summary data-text="pastTitle">Version history</summary>
+      <div class="current-version"><span data-text="pastCurrent">Current version</span> <bdi id="activeVersion" dir="ltr"></bdi></div>
+      <p data-text="pastHint"></p>
+      <p id="versionNotice" role="status" hidden></p>
+      <ul id="pastVersions"></ul>
+      <button id="allVersions" type="button" data-text="pastAll" hidden>Show all versions</button>
+    </details>
+    <h3>iPhone / iPad</h3>
+    <p data-text="installApple"></p>
+    <h3>Android</h3>
+    <p data-text="installAndroid"></p>
+    <!-- /web:install -->
+
+    <footer>
+      <p data-text="author"></p>
+      <div class="footer-links">
+        <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">More apps by TaiOne ↗</a>
+        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=in-capital-gains&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
+        <a href="./LICENSE" dir="ltr">© 2026 TaiOne · MIT License</a>
+      </div>
+    </footer>
+  </dialog>
+
+  <div id="toast" popover="manual" role="status" aria-live="polite">
+    <span id="toastText"></span>
+    <button id="undoBtn" type="button" hidden data-text="undo">Undo</button>
+  </div>
+</body>
+</html>
