@@ -49,3 +49,11 @@ node C:\projects\webApp\webapp-kit\tools\stability-smoke.mjs in-capital-gains
 ## 已知限制與下一步
 - 不包含 Surcharge（高所得附加稅）、Section 54/54EC 再投資免稅、NRI TDS 與基礎免稅額未用盡抵減。
 - 待 GH 發布員統一建倉與上線後，轉正移除 `Beta` 標記前可補齊 5 角色黑盒假人驗貨（Persona QA）並評估是否擴充全 18 語系 UI。
+
+## GitHub 發布紀錄（GH 發布員）
+- **發布時間**：2026-12-27T02:08:20.021Z
+- **GitHub 儲存庫**：https://github.com/peterkuo/in-capital-gains（Public，分支 `main`）
+- **Pages 來源**：`main` 根目錄（`/`）
+- **正式網址**：https://peterkuo.github.io/in-capital-gains/
+- **發布版號**：v001
+- **公關佇列**：已透過 `publish-app.mjs in-capital-gains --sync --queue` 投遞至 `webApps` 待合批收錄。
