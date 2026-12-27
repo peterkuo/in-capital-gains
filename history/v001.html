@@ -1,0 +1,1918 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:; base-uri 'none'; form-action 'none'">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#f5f3ec">
+  <meta name="description" content="India STCG &amp; LTCG Capital Gains Tax Calculator — post-Budget 2024-25 rates for Equity (20% STCG, 12.5% LTCG above ₹1.25L) and Property (12.5% flat vs 20% CII indexed).">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="IN STCG &amp; LTCG Tax Calc">
+  <meta property="og:description" content="Calculate India post-Budget 2024-25 capital gains tax on Equity and Property offline with CII indexation comparison.">
+  <title>IN STCG &amp; LTCG Tax Calc</title>
+  <meta name="robots" content="noindex">
+  <style>
+:root {
+  --bg: #f5f3ec;
+  --surface: #fffef9;
+  --ink: #252f28;
+  --muted: #5b665e;
+  --accent: #2f5746;
+  --accent-soft: #e6eee9;
+  --warn: #9a5b13;
+  --warn-soft: #fbf2e1;
+  --danger: #a63429;
+  --danger-soft: #faeae8;
+  --gold: #c98a2c;
+  --line: #e2e0d5;
+  --soft: #ebe8dd;
+  --radius: 14px;
+  --tap-min: 44px;
+  font: 100%/1.45 system-ui, -apple-system, "Noto Sans Devanagari", "Segoe UI", sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+}
+
+* { box-sizing: border-box }
+
+/* Keep the backdrop full-bleed and the header below the upper blur. */
+:root { --top-gap: 40px }
+@supports (height: 1svh) {
+  :root { --top-gap: clamp(40px, 6svh, 72px) }
+}
+@media (max-height: 500px) {
+  :root { --top-gap: 28px }
+}
+
+body {
+  margin: 0;
+  padding: calc(env(safe-area-inset-top, 0px) + var(--top-gap)) max(14px, env(safe-area-inset-right)) max(20px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: grid;
+  justify-items: center;
+}
+
+main {
+  width: min(100%, 48rem);
+  min-width: 0;
+  display: grid;
+  gap: 12px;
+  align-content: start;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.brand {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.title-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.title-row strong {
+  font-size: 1.08rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.region-badge {
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--soft);
+  color: var(--muted);
+  border: 1px solid var(--line);
+}
+
+.ver-wrap {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+  font-size: 0.82rem;
+  color: var(--muted);
+  user-select: text;
+}
+
+.beta-tag { color: var(--muted); font-weight: 500 }
+.byline { color: var(--muted); opacity: 0.85 }
+
+.top-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-inline-start: auto;
+}
+
+button, select, input[type="number"], #offline {
+  min-width: var(--tap-min);
+  min-height: var(--tap-min);
+  font: inherit;
+  border: 0;
+  border-radius: 11px;
+  background: var(--soft);
+  color: inherit;
+  padding: 8px 10px;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+select {
+  background: var(--bg);
+  border: 1px solid var(--line);
+}
+
+#language {
+  min-width: max(7.4rem, 112px);
+  max-width: none;
+  white-space: nowrap;
+  font-size: 0.94rem;
+  background: var(--soft);
+  border: 0;
+}
+
+button:active { filter: brightness(0.92) }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px }
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+
+.hero-card { gap: 10px }
+
+.hero-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.status-pill {
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.status-pill[data-status="stcg"] { background: var(--warn-soft); color: var(--warn) }
+.status-pill[data-status="loss"] { background: var(--soft); color: var(--muted) }
+
+.hero-metric {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+#totalTaxValue {
+  font-size: clamp(2.1rem, 7vw, 3rem);
+  font-weight: 700;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+
+.sub-metric {
+  font-size: 0.92rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.hero-foot {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+  font-size: 0.92rem;
+  flex-wrap: wrap;
+}
+
+.num { font-variant-numeric: tabular-nums }
+.muted { color: var(--muted); font-size: 0.84rem }
+.accent-text { color: var(--accent) }
+
+.field {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+.seg-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.seg-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 8px 10px;
+  min-height: 52px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  text-align: center;
+}
+
+.seg-btn strong {
+  font-size: 0.92rem;
+  line-height: 1.25;
+}
+
+.seg-btn small {
+  font-size: 0.72rem;
+  color: var(--muted);
+  line-height: 1.2;
+}
+
+.seg-btn[aria-pressed="true"] {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+
+.seg-btn[aria-pressed="true"] small {
+  color: #e6eee9;
+}
+
+.num-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.stepper {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 6px;
+  align-items: center;
+}
+
+.stepper button {
+  min-width: 52px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  background: var(--soft);
+}
+
+.stepper input[type="number"] {
+  width: 100%;
+  min-width: 0;
+  text-align: center;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  cursor: text;
+}
+
+.rule-panel {
+  display: grid;
+  gap: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+}
+.rule-panel[hidden] { display: none }
+
+.mode-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.mode-btn {
+  font-size: 0.84rem;
+  font-weight: 600;
+  padding: 8px 10px;
+  min-height: 46px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  line-height: 1.25;
+}
+
+.mode-btn[aria-pressed="true"] {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+
+.slab-row {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.pill-sm {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 6px 8px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  border: 1px solid var(--line);
+  background: var(--bg);
+}
+
+.pill-sm[aria-pressed="true"] {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+
+.chart-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.chart-title {
+  margin: 0;
+  font-size: 0.96rem;
+  font-weight: 700;
+}
+
+.legend {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+.leg-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.swatch {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+}
+.swatch-exempt { background: #c98a2c }
+.swatch-kept { background: var(--accent) }
+.swatch-tax { background: #a63429 }
+
+.svg-wrap {
+  width: 100%;
+  overflow: hidden;
+  border-radius: 10px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+}
+
+#taxSvg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.note-banner {
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: var(--warn-soft);
+  color: var(--warn);
+  font-size: 0.82rem;
+  line-height: 1.4;
+}
+.note-banner[hidden] { display: none }
+
+.breakdown-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.bd-cell {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 8px 10px;
+  display: grid;
+  gap: 2px;
+}
+
+.bd-cell span {
+  font-size: 0.74rem;
+  color: var(--muted);
+}
+
+.bd-cell strong {
+  font-size: 0.9rem;
+}
+
+.action-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+
+.btn-secondary {
+  flex: 1 1 12rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-weight: 600;
+  background: var(--soft);
+  border: 1px solid var(--line);
+}
+
+.btn-ghost {
+  background: transparent;
+  border: 1px solid var(--line);
+  color: var(--muted);
+  padding: 8px 14px;
+}
+
+.btn-ico {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex: none;
+}
+
+.disclaimer {
+  margin: 0;
+  font-size: 0.78rem;
+  color: var(--muted);
+  line-height: 1.45;
+}
+
+@media (max-width: 600px) {
+  .seg-grid-2 { grid-template-columns: 1fr }
+  .mode-row { grid-template-columns: 1fr }
+  .num-grid { grid-template-columns: 1fr }
+  .slab-row { grid-template-columns: repeat(3, minmax(0, 1fr)) }
+  .breakdown-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+}
+
+/* Help dialog & template update/history/footer rules */
+dialog {
+  color: inherit;
+  width: min(92vw, 30rem);
+  max-height: 86dvh;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--surface);
+  padding: 20px;
+}
+dialog::backdrop { background: #262d294d }
+dialog form { display: flex; align-items: center; justify-content: space-between; gap: 10px }
+h2 { margin: 0 }
+h3 { margin: 1rem 0 .25rem; font-size: 1rem }
+p { margin-top: .25rem }
+
+.share-dialog-btn {
+  width: 100%;
+  margin-block: 12px 6px;
+}
+
+.help-section {
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line);
+}
+
+.rule-list {
+  display: grid;
+  gap: 6px;
+  margin-block: 8px;
+}
+
+.rule-btn {
+  text-align: start;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
+.rule-btn[aria-pressed="true"] {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+
+#offline { display: block; margin-top: 1rem; text-align: center; text-decoration: none }
+footer { border-top: 1px solid #d3d3c9; margin-top: 1.5rem; padding-top: 1rem; font-size: .92rem }
+.footer-links { display: flex; flex-direction: column; align-items: flex-start; gap: .25rem }
+.footer-links a { min-height: 44px; display: inline-flex; align-items: center }
+footer a, summary { color: var(--accent); cursor: pointer }
+pre { white-space: pre-wrap; overflow-wrap: anywhere }
+
+#update[hidden] { display: none }
+#update { max-width: 100%; padding: 8px 12px; border-radius: 10px; background: var(--soft); overflow-wrap: anywhere; margin-top: 12px }
+#update:disabled { opacity: .6 }
+#updateStatus:not(:empty) { display: block; margin-block: 6px; font-size: .94rem }
+#offline { overflow-wrap: anywhere }
+
+#versions { margin-block: 1rem; border-block: 1px solid var(--line, #d3d3c9); overflow-wrap: anywhere }
+#versions summary { display: list-item; margin: 0; padding-block: 12px; min-height: 46px; font-weight: 600; cursor: pointer }
+#versions[open] { padding-bottom: 10px }
+#versions p { margin: 6px 0 12px; font-size: .94rem; line-height: 1.5 }
+.current-version { font-weight: 600 }
+#pastVersions { list-style: none; padding: 0; margin: 0 }
+#pastVersions li { display: flex; align-items: center; gap: 6px; padding: 8px 0; border-top: 1px solid var(--line, #d3d3c9); flex-wrap: wrap }
+#pastVersions div { flex: 1 0 6rem; font-weight: 600; font-variant-numeric: tabular-nums }
+#pastVersions time { display: block; font-weight: 400; font-size: .85rem; color: var(--muted) }
+#pastVersions a, #allVersions { display: flex; align-items: center; justify-content: center; font: inherit; color: inherit; background: var(--soft); text-decoration: none; padding: 8px 12px; border-radius: 12px; min-width: 48px; min-height: 44px; text-align: center; touch-action: manipulation }
+#pastVersions span { display: flex; flex-wrap: wrap; gap: 6px; flex: 2 0 max-content; max-width: 100% }
+#pastVersions a { flex: 1 0 auto; min-width: 4rem; max-width: 100%; overflow-wrap: break-word }
+#allVersions { width: 100%; margin-top: 4px; cursor: pointer }
+#versions [hidden] { display: none }
+#versions :focus-visible { outline: 2px solid currentColor; outline-offset: -2px }
+#pastVersions a:active { opacity: .72 }
+
+#toast {
+  position: fixed;
+  inset: auto auto calc(env(safe-area-inset-bottom, 0px) + 18px) 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 10px 16px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--surface);
+  font-size: .92rem;
+  max-width: min(92vw, 26rem);
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  text-align: center;
+  box-shadow: 0 6px 20px #0003;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity .18s ease;
+}
+#toast:popover-open, #toast.show { opacity: 1 }
+#toast.has-action { pointer-events: auto }
+#undoBtn[hidden] { display: none }
+#undoBtn {
+  min-width: auto;
+  min-height: 36px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+</style>
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <div class="brand">
+        <div class="title-row">
+          <strong id="appTitle">IN STCG &amp; LTCG Tax Calc</strong>
+          <span class="region-badge" data-text="regionBadge">IN Only</span>
+        </div>
+        <span class="ver-wrap" dir="ltr">
+          <small id="version"></small>
+          <small class="beta-tag">· Beta</small>
+          <small class="byline">by TaiOne</small>
+        </span>
+      </div>
+      <div class="top-actions">
+        <select id="language" aria-label="Language"></select>
+        <button id="help" type="button" aria-label="Help" aria-haspopup="dialog">?</button>
+      </div>
+    </header>
+
+    <section class="card hero-card" aria-live="polite">
+      <div class="hero-head">
+        <span class="label" data-text="heroLabel">Estimated Capital Gains Tax</span>
+        <span id="statusPill" class="status-pill" data-status="ltcg">LTCG · 12.5%</span>
+      </div>
+      <div class="hero-metric">
+        <output id="totalTaxValue" dir="ltr">₹0</output>
+        <span id="effectiveRateText" class="sub-metric"></span>
+      </div>
+      <div class="hero-foot">
+        <span id="heroFootLabel" class="muted">Taxable gain</span>
+        <strong id="heroFootValue" class="num" dir="ltr">₹0</strong>
+      </div>
+    </section>
+
+    <section class="card controls-card">
+      <div class="field">
+        <span class="label" data-text="assetLabel">Asset category</span>
+        <div class="seg-grid-2" role="group">
+          <button type="button" class="seg-btn" data-asset="equity">
+            <strong data-text="assetEquity">Listed Equity / MF</strong>
+            <small data-text="assetEquitySub">STT paid · 12m cutoff</small>
+          </button>
+          <button type="button" class="seg-btn" data-asset="property">
+            <strong data-text="assetProperty">Property (Real Estate)</strong>
+            <small data-text="assetPropertySub">Land / Flat · 24m cutoff</small>
+          </button>
+        </div>
+      </div>
+
+      <div class="field">
+        <span class="label" data-text="termLabel">Holding period</span>
+        <div class="seg-grid-2" role="group">
+          <button type="button" class="seg-btn" data-term="stcg">
+            <strong data-text="termStcg">Short-Term (STCG)</strong>
+            <small id="termStcgSub" data-text="termEquityShort">&lt; 12 months · 20%</small>
+          </button>
+          <button type="button" class="seg-btn" data-term="ltcg">
+            <strong data-text="termLtcg">Long-Term (LTCG)</strong>
+            <small id="termLtcgSub" data-text="termEquityLong">≥ 12 months · 12.5%</small>
+          </button>
+        </div>
+      </div>
+
+      <div class="num-grid">
+        <div class="field">
+          <label for="purchaseInput" class="label" data-text="purchaseLabel">Purchase value (₹)</label>
+          <div class="stepper">
+            <button id="purchaseDown" type="button" aria-label="Decrease purchase value">−50k</button>
+            <input id="purchaseInput" type="number" inputmode="numeric" min="0" max="10000000000" step="10000" value="1000000">
+            <button id="purchaseUp" type="button" aria-label="Increase purchase value">+50k</button>
+          </div>
+          <small id="purchaseShort" class="muted num"></small>
+        </div>
+
+        <div class="field">
+          <label for="saleInput" class="label" data-text="saleLabel">Sale value (₹)</label>
+          <div class="stepper">
+            <button id="saleDown" type="button" aria-label="Decrease sale value">−50k</button>
+            <input id="saleInput" type="number" inputmode="numeric" min="0" max="10000000000" step="10000" value="1500000">
+            <button id="saleUp" type="button" aria-label="Increase sale value">+50k</button>
+          </div>
+          <small id="saleShort" class="muted num"></small>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="expensesInput" class="label" data-text="expensesLabel">Transfer / improvement cost (₹)</label>
+        <div class="stepper">
+          <button id="expensesDown" type="button" aria-label="Decrease costs">−10k</button>
+          <input id="expensesInput" type="number" inputmode="numeric" min="0" max="10000000000" step="5000" value="0">
+          <button id="expensesUp" type="button" aria-label="Increase costs">+10k</button>
+        </div>
+        <small id="expensesShort" class="muted num"></small>
+      </div>
+
+      <div id="equityLtcgPanel" class="rule-panel">
+        <span class="label" data-text="exemptionLabel">Annual ₹1,25,000 LTCG exemption (Sec 112A)</span>
+        <div class="mode-row" role="group">
+          <button type="button" class="mode-btn" data-exemption="yes" data-text="exemptionYes">Apply ₹1.25L exemption</button>
+          <button type="button" class="mode-btn" data-exemption="no" data-text="exemptionNo">Already exhausted (₹0)</button>
+        </div>
+      </div>
+
+      <div id="propertyStcgPanel" class="rule-panel" hidden>
+        <span class="label" data-text="slabLabel">Income tax slab rate (STCG)</span>
+        <div class="slab-row" role="group">
+          <button type="button" class="pill-sm" data-slab="0">0%</button>
+          <button type="button" class="pill-sm" data-slab="5">5%</button>
+          <button type="button" class="pill-sm" data-slab="10">10%</button>
+          <button type="button" class="pill-sm" data-slab="15">15%</button>
+          <button type="button" class="pill-sm" data-slab="20">20%</button>
+          <button type="button" class="pill-sm" data-slab="30">30%</button>
+        </div>
+      </div>
+
+      <div id="propertyLtcgPanel" class="rule-panel" hidden>
+        <span class="label" data-text="cutoffLabel">Property acquired before 23 July 2024?</span>
+        <div class="mode-row" role="group">
+          <button type="button" class="mode-btn" data-cutoff="before" data-text="cutoffBefore">Yes — compare 12.5% vs 20% indexed</button>
+          <button type="button" class="mode-btn" data-cutoff="after" data-text="cutoffAfter">No (≥ 23 Jul 2024) — 12.5% only</button>
+        </div>
+        <div id="ciiSelectors" class="num-grid">
+          <div class="field">
+            <label for="purchaseFy" class="label" data-text="purchaseFyLabel">Purchase FY (CII)</label>
+            <select id="purchaseFy"></select>
+          </div>
+          <div class="field">
+            <label for="saleFy" class="label" data-text="saleFyLabel">Sale FY (CII)</label>
+            <select id="saleFy"></select>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card chart-card">
+      <div class="chart-head">
+        <h2 id="chartTitle" class="chart-title" data-text="chartTitleSplit">Gain &amp; Tax Breakdown</h2>
+        <div id="chartLegend" class="legend">
+          <span class="leg-item"><i class="swatch swatch-exempt"></i><span data-text="legendExempt">Exempt / Indexed</span></span>
+          <span class="leg-item"><i class="swatch swatch-kept"></i><span data-text="legendKept">Net gain kept</span></span>
+          <span class="leg-item"><i class="swatch swatch-tax"></i><span data-text="legendTax">Tax payable</span></span>
+        </div>
+      </div>
+
+      <div class="svg-wrap">
+        <svg id="taxSvg" viewBox="0 0 640 164" role="img" aria-label="Capital gains tax breakdown chart"></svg>
+      </div>
+
+      <p id="indexedLossNotice" class="note-banner" data-text="indexedLossNote" hidden></p>
+
+      <div class="breakdown-grid">
+        <div class="bd-cell">
+          <span data-text="bdGrossLabel">Gross gain</span>
+          <strong id="bdGrossGain" class="num" dir="ltr">₹0</strong>
+        </div>
+        <div class="bd-cell">
+          <span id="bdReliefLabel" data-text="bdReliefExempt">Sec 112A exemption</span>
+          <strong id="bdReliefVal" class="num" dir="ltr">₹0</strong>
+        </div>
+        <div class="bd-cell">
+          <span data-text="bdTaxableLabel">Taxable gain</span>
+          <strong id="bdTaxable" class="num" dir="ltr">₹0</strong>
+        </div>
+        <div class="bd-cell">
+          <span id="bdTaxSplitLabel" data-text="bdTaxSplitLabel">Base tax + 4% Cess</span>
+          <strong id="bdTaxSplit" class="num accent-text" dir="ltr">₹0</strong>
+        </div>
+      </div>
+
+      <div class="action-row">
+        <button id="copySummary" type="button" class="btn-secondary">
+          <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          <span data-text="copySummary">Copy summary</span>
+        </button>
+        <button id="resetBtn" type="button" class="btn-ghost" data-text="reset">Reset</button>
+      </div>
+      <p id="disclaimerShort" class="disclaimer" data-text="disclaimerShort"></p>
+    </section>
+  </main>
+
+  <dialog aria-labelledby="guide">
+    <form method="dialog">
+      <h2 id="guide" data-text="help">Help &amp; Tax Rules</h2>
+      <button id="close" aria-label="Close">×</button>
+    </form>
+
+    <button id="share" type="button" class="btn-secondary share-dialog-btn">
+      <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>
+      <span data-text="share">Share this calculator</span>
+    </button>
+
+    <section class="help-section">
+      <h3 data-text="cessHeading">Health &amp; Education Cess (4%)</h3>
+      <div class="rule-list" role="group">
+        <button type="button" class="rule-btn" data-cess="yes" data-text="cessOn">Include 4% Cess (Standard IT Act)</button>
+        <button type="button" class="rule-btn" data-cess="no" data-text="cessOff">Base rate only (Exclude 4% Cess)</button>
+      </div>
+      <p data-text="cessNote"></p>
+    </section>
+
+    <section class="help-section">
+      <h3 data-text="rulesHeading">Post-Budget 2024-25 Official Rules</h3>
+      <p data-text="rulesEquity"></p>
+      <p data-text="rulesProperty"></p>
+      <p data-text="rulesCii"></p>
+    </section>
+
+    <section class="help-section">
+      <h3 data-text="regionHeading">Applicable Region &amp; Disclaimer</h3>
+      <p data-text="regionNotice"></p>
+    </section>
+
+    <p data-text="fixedVersion"></p>
+
+    <footer>
+      <p data-text="author"></p>
+      <div class="footer-links">
+        <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">More apps by TaiOne ↗</a>
+        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=in-capital-gains&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
+        <details dir="ltr" lang="en"><summary>© 2026 TaiOne · MIT License</summary><pre>MIT License
+
+Copyright (c) 2026 TaiOne
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.</pre></details>
+      </div>
+    </footer>
+  </dialog>
+
+  <div id="toast" popover="manual" role="status" aria-live="polite">
+    <span id="toastText"></span>
+    <button id="undoBtn" type="button" hidden data-text="undo">Undo</button>
+  </div>
+<script>
+const RELEASE = 'v001';
+</script>
+<script>
+'use strict';
+
+// (A)-class India-specific app: UI supports native Hindi (hi) + English (en) only.
+// Unsupported primary browser languages fall back to English per webapp-kit/languages.md.
+const messages = {
+  "en": {
+    "name": "English",
+    "appTitle": "IN STCG & LTCG Tax Calc",
+    "regionBadge": "IN Only",
+    "language": "Language",
+    "auto": "Automatic",
+    "help": "Help & Tax Rules",
+    "close": "Close",
+    "heroLabel": "Estimated Capital Gains Tax",
+    "effectiveRate": "Effective rate on gain: {rate}% · Net gain kept: {net}",
+    "heroFootTaxable": "Taxable gain",
+    "heroFootSavings": "Savings with best option ({winner})",
+    "winnerIndexed": "20% Indexed",
+    "winnerWithout": "12.5% Flat",
+    "statusStcg": "STCG · {rate}%",
+    "statusLtcg": "LTCG · {rate}%",
+    "statusExempt": "Tax-Free (≤ ₹1.25L)",
+    "statusLoss": "Capital Loss (₹0 tax)",
+    "statusIndexedWins": "20% Indexed saves more",
+    "statusWithoutWins": "12.5% Flat saves more",
+    "assetLabel": "Asset category",
+    "assetEquity": "Listed Equity / MF",
+    "assetEquitySub": "STT paid · 12m cutoff",
+    "assetProperty": "Property (Real Estate)",
+    "assetPropertySub": "Land / Flat · 24m cutoff",
+    "termLabel": "Holding period",
+    "termStcg": "Short-Term (STCG)",
+    "termLtcg": "Long-Term (LTCG)",
+    "termEquityShort": "< 12 months · 20%",
+    "termEquityLong": "≥ 12 months · 12.5%",
+    "termPropertyShort": "< 24 months · Slab",
+    "termPropertyLong": "≥ 24 months · 12.5% / 20%",
+    "purchaseLabel": "Purchase value (₹)",
+    "saleLabel": "Sale value (₹)",
+    "expensesLabel": "Transfer / improvement cost (₹)",
+    "exemptionLabel": "Annual ₹1,25,000 LTCG exemption (Sec 112A)",
+    "exemptionYes": "Apply ₹1.25L exemption",
+    "exemptionNo": "Already exhausted (₹0)",
+    "slabLabel": "Income tax slab rate (STCG)",
+    "cutoffLabel": "Property acquired before 23 July 2024?",
+    "cutoffBefore": "Yes — compare 12.5% vs 20% indexed",
+    "cutoffAfter": "No (≥ 23 Jul 2024) — 12.5% only",
+    "purchaseFyLabel": "Purchase FY (CII)",
+    "saleFyLabel": "Sale FY (CII)",
+    "chartTitleComparison": "Property LTCG: 12.5% Flat vs 20% Indexed",
+    "chartTitleSplit": "Gain & Tax Breakdown",
+    "legendTax": "Tax payable",
+    "legendKept": "Net gain kept",
+    "legendExempt": "Exempt / Indexed",
+    "chartNoIdx": "12.5% Flat",
+    "chartWithIdx": "20% Indexed",
+    "chartRecommended": "Lower",
+    "indexedLossNote": "Note: Under the Budget 2024 grandfathering proviso, if 20% indexation turns a profit into a loss, tax is ₹0 — though the excess indexed loss cannot be carried forward.",
+    "bdGrossLabel": "Gross gain",
+    "bdReliefExempt": "Sec 112A exemption",
+    "bdReliefIndexed": "Indexed purchase cost",
+    "bdReliefNone": "Cost & expenses",
+    "bdTaxableLabel": "Taxable gain",
+    "bdTaxSplitLabel": "Base tax + 4% Cess",
+    "bdTaxBaseOnly": "Base tax (Cess off)",
+    "copySummary": "Copy summary",
+    "reset": "Reset",
+    "copied": "Tax summary copied.",
+    "copyFallback": "Copy failed. Please select and copy from screen.",
+    "resetDone": "Inputs reset to defaults.",
+    "undo": "Undo",
+    "disclaimerShort": "For local estimation only (India post-Budget 2024-25 / FY2025-26 rules). Not official tax, legal, or financial advice.",
+    "share": "Share this calculator",
+    "shareCopied": "Link copied.",
+    "shareFailed": "Unable to share or copy link.",
+    "cessHeading": "Health & Education Cess (4%)",
+    "cessOn": "Include 4% Cess (Standard IT Act)",
+    "cessOff": "Base rate only (Exclude 4% Cess)",
+    "cessNote": "Under the Indian Income-tax Act, 4% Health & Education Cess applies on top of basic capital gains tax (making effective 20% → 20.8% and 12.5% → 13.0%). Surcharge is excluded here.",
+    "rulesHeading": "Post-Budget 2024-25 Official Rules (FY 2024-25 / 2025-26)",
+    "rulesEquity": "Listed Equity & Equity MF (STT paid): STCG (< 12 months) is taxed at 20% u/s 111A. LTCG (≥ 12 months) is taxed at 12.5% u/s 112A on gains exceeding ₹1,25,000 per financial year.",
+    "rulesProperty": "Immovable Property (Land / Building): STCG (< 24 months) is taxed at your applicable income tax slab rate. LTCG (≥ 24 months) is taxed at 12.5% without indexation — or, for resident individuals/HUFs on property acquired before 23 July 2024, the lower of 12.5% without indexation or 20% with CBDT CII indexation.",
+    "rulesCii": "Official CBDT Cost Inflation Index (CII): FY 2001-02 = 100 · FY 2023-24 = 348 · FY 2024-25 = 363 · FY 2025-26 = 376 (Notification 70/2025) · FY 2026-27 = 384 (Notification 85/2026).",
+    "regionHeading": "Applicable Region & Disclaimer",
+    "regionNotice": "Strictly built for Indian Resident Capital Gains Tax (IN) under the Finance (No. 2) Act, 2024. Provides local browser estimation only — not official tax, legal, or financial advice. Surcharge, Section 54/54EC exemptions, NRI TDS, and basic exemption unabsorbed limits are not modeled; verify with a Chartered Accountant or the Income Tax Portal.",
+    "moreApps": "More apps by TaiOne ↗",
+    "moreAppsAria": "More apps by TaiOne (opens in a new tab)",
+    "pastTitle": "Version history",
+    "pastCurrent": "Current version",
+    "pastHint": "Open a fixed version in a new tab with separate settings, or download its HTML file. Your current app stays unchanged.",
+    "openPast": "Open",
+    "savePast": "Download",
+    "pastAll": "Show all versions",
+    "pastLoading": "Loading…",
+    "pastEmpty": "No earlier versions available.",
+    "pastUnavailable": "Connect to the internet and reopen version history to retry.",
+    "installApple": "In Safari, tap Share → Add to Home Screen → Add.",
+    "installAndroid": "In Chrome, open the ⋮ menu and choose Install or Add to Home screen. Follow the prompts.",
+    "download": "Download offline HTML",
+    "browserUpdates": "Your browser checks for updates when you open this page.",
+    "updates": "To update this installed app, select “Check for updates and install”. The new version takes effect next time you open it.",
+    "downloadHelp": "Save the current version as an offline HTML file. This does not update the installed app. Download again for a newer version.",
+    "fixedVersion": "The HTML file never updates itself, even online. Download it again for a newer version.",
+    "author": "TaiOne sounds like Taiwan. If these little tools make your day a bit easier, I hope they’ll bring Taiwan a little closer to your heart.",
+    "feedback": "Report issue / suggestion / wish",
+    "checkUpdate": "Check for updates and install",
+    "checking": "Checking…",
+    "latest": "Already up to date.",
+    "updated": "Update saved. It will apply next time you open the app.",
+    "updateFailed": "Update failed. Try again when online.",
+    "summaryTemplate": "IN Capital Gains Tax Estimate ({asset} · {term})\nPurchase: {purchase} · Sale: {sale} · Costs: {expenses}\nGross Gain: {gross} · Taxable: {taxable}\nEstimated Tax: {tax} ({split})\nNet Gain Kept: {net}"
+  },
+  "hi": {
+    "name": "हिन्दी",
+    "appTitle": "भारत पूंजीगत लाभ कर कैलकुलेटर",
+    "regionBadge": "केवल भारत (IN)",
+    "language": "भाषा",
+    "auto": "स्वचालित",
+    "help": "सहायता व कर नियम",
+    "close": "बंद करें",
+    "heroLabel": "अनुमानित पूंजीगत लाभ कर (Tax)",
+    "effectiveRate": "लाभ पर प्रभावी दर: {rate}% · शुद्ध लाभ: {net}",
+    "heroFootTaxable": "कर योग्य लाभ",
+    "heroFootSavings": "सर्वश्रेष्ठ विकल्प से बचत ({winner})",
+    "winnerIndexed": "20% इंडेक्सेशन",
+    "winnerWithout": "12.5% फ्लैट",
+    "statusStcg": "STCG · {rate}%",
+    "statusLtcg": "LTCG · {rate}%",
+    "statusExempt": "कर-मुक्त (≤ ₹1.25 लाख)",
+    "statusLoss": "पूंजीगत हानि (₹0 कर)",
+    "statusIndexedWins": "20% इंडेक्सेशन बेहतर",
+    "statusWithoutWins": "12.5% फ्लैट बेहतर",
+    "assetLabel": "संपत्ति श्रेणी",
+    "assetEquity": "शेयर / इक्विटी म्यूचुअल फ़ंड",
+    "assetEquitySub": "STT भुगतान · 12 माह नियम",
+    "assetProperty": "अचल संपत्ति (मकान / ज़मीन)",
+    "assetPropertySub": "प्रॉपर्टी · 24 माह नियम",
+    "termLabel": "होल्डिंग अवधि",
+    "termStcg": "अल्पकालिक (STCG)",
+    "termLtcg": "दीर्घकालिक (LTCG)",
+    "termEquityShort": "< 12 माह · 20%",
+    "termEquityLong": "≥ 12 माह · 12.5%",
+    "termPropertyShort": "< 24 माह · स्लैब दर",
+    "termPropertyLong": "≥ 24 माह · 12.5% / 20%",
+    "purchaseLabel": "खरीद मूल्य (₹)",
+    "saleLabel": "बिक्री मूल्य (₹)",
+    "expensesLabel": "ट्रांसफ़र / सुधार खर्च (₹)",
+    "exemptionLabel": "वार्षिक ₹1,25,000 LTCG छूट (धारा 112A)",
+    "exemptionYes": "₹1.25 लाख छूट लागू करें",
+    "exemptionNo": "पहले उपयोग हो चुकी (₹0)",
+    "slabLabel": "आयकर स्लैब दर (STCG)",
+    "cutoffLabel": "क्या संपत्ति 23 जुलाई 2024 से पहले खरीदी गई?",
+    "cutoffBefore": "हाँ — 12.5% बनाम 20% इंडेक्सेशन तुलना",
+    "cutoffAfter": "नहीं (≥ 23 जुल 2024) — केवल 12.5%",
+    "purchaseFyLabel": "खरीद वित्त वर्ष (CII)",
+    "saleFyLabel": "बिक्री वित्त वर्ष (CII)",
+    "chartTitleComparison": "प्रॉपर्टी LTCG: 12.5% फ्लैट बनाम 20% इंडेक्सेशन",
+    "chartTitleSplit": "लाभ और कर विभाजन",
+    "legendTax": "देय कर",
+    "legendKept": "शुद्ध लाभ",
+    "legendExempt": "कर-मुक्त / इंडेक्स्ड",
+    "chartNoIdx": "12.5% फ्लैट",
+    "chartWithIdx": "20% इंडेक्स्ड",
+    "chartRecommended": "कम कर",
+    "indexedLossNote": "नोट: बजट 2024 के ग्रैंडफादरिंग नियम के तहत, यदि 20% इंडेक्सेशन से हानि दिखती है तो कर ₹0 होगा, पर अतिरिक्त इंडेक्स्ड हानि को आगे कैरी-फ़ॉरवर्ड नहीं किया जा सकता।",
+    "bdGrossLabel": "कुल लाभ",
+    "bdReliefExempt": "धारा 112A छूट",
+    "bdReliefIndexed": "इंडेक्स्ड खरीद लागत",
+    "bdReliefNone": "लागत व खर्च",
+    "bdTaxableLabel": "कर योग्य लाभ",
+    "bdTaxSplitLabel": "मूल कर + 4% सेस",
+    "bdTaxBaseOnly": "मूल कर (सेस रहित)",
+    "copySummary": "सारांश कॉपी करें",
+    "reset": "रीसेट",
+    "copied": "कर सारांश कॉपी हो गया।",
+    "copyFallback": "कॉपी विफल। कृपया स्क्रीन से चुनकर कॉपी करें।",
+    "resetDone": "सभी मान डिफ़ॉल्ट पर रीसेट हुए।",
+    "undo": "पूर्ववत करें",
+    "disclaimerShort": "केवल स्थानीय अनुमान हेतु (भारत बजट 2024-25 / FY2025-26 नियम)। यह आधिकारिक कर, कानूनी या वित्तीय सलाह नहीं है।",
+    "share": "यह कैलकुलेटर शेयर करें",
+    "shareCopied": "लिंक कॉपी किया गया।",
+    "shareFailed": "लिंक शेयर या कॉपी नहीं हो सका।",
+    "cessHeading": "स्वास्थ्य एवं शिक्षा उपकर (4% Cess)",
+    "cessOn": "4% सेस शामिल करें (मानक नियम)",
+    "cessOff": "केवल मूल दर (4% सेस बिना)",
+    "cessNote": "भारतीय आयकर अधिनियम के अनुसार मूल कर पर 4% स्वास्थ्य एवं शिक्षा उपकर लागू होता है (प्रभावी दर 20% → 20.8%, 12.5% → 13.0%)। सरचार्ज इसमें शामिल नहीं है।",
+    "rulesHeading": "बजट 2024-25 के बाद के आधिकारिक नियम (FY 2024-25 / 2025-26)",
+    "rulesEquity": "सूचीबद्ध शेयर व इक्विटी MF (STT सहित): STCG (< 12 माह) पर धारा 111A के तहत 20% कर। LTCG (≥ 12 माह) पर धारा 112A के तहत ₹1,25,000 की वार्षिक छूट से ऊपर 12.5% कर।",
+    "rulesProperty": "अचल संपत्ति (मकान / ज़मीन): STCG (< 24 माह) पर आपके आयकर स्लैब के अनुसार कर। LTCG (≥ 24 माह) पर बिना इंडेक्सेशन 12.5% कर — या निवासी व्यक्ति/HUF द्वारा 23 जुलाई 2024 से पहले खरीदी प्रॉपर्टी पर 12.5% (बिना इंडेक्सेशन) व 20% (CBDT CII इंडेक्सेशन) में से जो कम हो।",
+    "rulesCii": "आधिकारिक CBDT लागत मुद्रास्फीति सूचकांक (CII): FY 2001-02 = 100 · FY 2023-24 = 348 · FY 2024-25 = 363 · FY 2025-26 = 376 (अधिसूचना 70/2025) · FY 2026-27 = 384 (अधिसूचना 85/2026)।",
+    "regionHeading": "लागू क्षेत्र एवं अस्वीकरण",
+    "regionNotice": "यह टूल केवल भारत (IN) के वित्त अधिनियम (सं. 2) 2024 के तहत पूंजीगत लाभ कर के स्थानीय अनुमान के लिए है। यह आधिकारिक कर, कानूनी या वित्तीय सलाह नहीं है। सरचार्ज, धारा 54/54EC छूट या NRI TDS इसमें शामिल नहीं हैं; सटीक रिटर्न हेतु चार्टर्ड एकाउंटेंट से परामर्श करें।",
+    "moreApps": "TaiOne के अन्य ऐप ↗",
+    "moreAppsAria": "TaiOne के अन्य ऐप (नए टैब में खुलेगा)",
+    "pastTitle": "संस्करण इतिहास",
+    "pastCurrent": "मौजूदा संस्करण",
+    "pastHint": "अलग सेटिंग वाला पुराना संस्करण नए टैब में खोलें या HTML फ़ाइल डाउनलोड करें। यह अपने आप अपडेट नहीं होगा और मौजूदा संस्करण नहीं बदलेगा।",
+    "openPast": "खोलें",
+    "savePast": "डाउनलोड करें",
+    "pastAll": "सभी संस्करण दिखाएँ",
+    "pastLoading": "लोड हो रहा है…",
+    "pastEmpty": "कोई पुराना संस्करण उपलब्ध नहीं है।",
+    "pastUnavailable": "इंटरनेट कनेक्शन जाँचें और इतिहास फिर से खोलें।",
+    "installApple": "Safari में शेयर करें → होम स्क्रीन पर जोड़ें → जोड़ें पर टैप करें।",
+    "installAndroid": "Chrome में ⋮ मेन्यू खोलें, इंस्टॉल करें या होम स्क्रीन पर जोड़ें चुनें और निर्देशों का पालन करें।",
+    "download": "ऑफ़लाइन इस्तेमाल के लिए HTML डाउनलोड करें",
+    "browserUpdates": "ब्राउज़र हर बार खोलने पर अपडेट जाँचता है।",
+    "updates": "इंस्टॉल किए गए ऐप को अपडेट करने के लिए “अपडेट देखें और इंस्टॉल करें” चुनें। अगली बार खोलने पर नया संस्करण चलेगा।",
+    "downloadHelp": "मौजूदा संस्करण को ऑफ़लाइन HTML फ़ाइल में सहेजें। डाउनलोड से इंस्टॉल किया गया ऐप अपडेट नहीं होगा। अपडेट के बाद फ़ाइल फिर डाउनलोड करें।",
+    "fixedVersion": "इंटरनेट से जुड़े होने पर भी HTML फ़ाइल अपने आप अपडेट नहीं होती। नए संस्करण के लिए इसे दोबारा डाउनलोड करें।",
+    "author": "TaiOne सुनने में ताइवान जैसा लगता है। उम्मीद है कि अगर आपको ये छोटे-छोटे टूल पसंद आएँ, तो ताइवान भी थोड़ा और प्यारा लगेगा।",
+    "feedback": "समस्या रिपोर्ट / सुझाव / नए ऐप का अनुरोध",
+    "checkUpdate": "अपडेट देखें और इंस्टॉल करें",
+    "checking": "जाँच जारी है…",
+    "latest": "आपके पास नवीनतम संस्करण है।",
+    "updated": "अगली बार ऐप खोलने पर नया संस्करण लागू होगा।",
+    "updateFailed": "अपडेट नहीं हुआ। कनेक्शन जाँचकर फिर प्रयास करें।",
+    "summaryTemplate": "भारत पूंजीगत लाभ कर अनुमान ({asset} · {term})\nखरीद: {purchase} · बिक्री: {sale} · खर्च: {expenses}\nकुल लाभ: {gross} · कर योग्य: {taxable}\nअनुमानित कर: {tax} ({split})\nशुद्ध लाभ: {net}"
+  }
+};
+
+function matchLanguage(tag) {
+  if (!tag) return;
+  const [base] = String(tag).toLowerCase().replaceAll('_', '-').split('-');
+  if (Object.hasOwn(messages, base)) return base;
+}
+
+function detectLanguage(preferences, language) {
+  const primary = preferences?.[0] || language;
+  return matchLanguage(primary) || 'en';
+}
+
+if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, detectLanguage };
+</script>
+<script>
+'use strict';
+
+// India Capital Gains Tax Engine (Post-Union Budget 2024-25 / Finance (No. 2) Act, 2024).
+// Covers Listed Equity / Equity MF (STT paid) and Immovable Property (Land / Building).
+const EQUITY_STCG_RATE = 0.20;
+const EQUITY_LTCG_RATE = 0.125;
+const EQUITY_LTCG_EXEMPTION = 125000;
+const PROPERTY_LTCG_NO_INDEX_RATE = 0.125;
+const PROPERTY_LTCG_INDEX_RATE = 0.20;
+const CESS_RATE = 0.04;
+const SLAB_RATES = [0, 5, 10, 15, 20, 30];
+
+// Official CBDT Cost Inflation Index (CII) table (Base Year FY 2001-02 = 100).
+const CII_TABLE = Object.freeze({
+  '2001-02': 100,
+  '2002-03': 105,
+  '2003-04': 109,
+  '2004-05': 113,
+  '2005-06': 117,
+  '2006-07': 122,
+  '2007-08': 129,
+  '2008-09': 137,
+  '2009-10': 148,
+  '2010-11': 167,
+  '2011-12': 184,
+  '2012-13': 200,
+  '2013-14': 220,
+  '2014-15': 240,
+  '2015-16': 254,
+  '2016-17': 264,
+  '2017-18': 272,
+  '2018-19': 280,
+  '2019-20': 289,
+  '2020-21': 301,
+  '2021-22': 317,
+  '2022-23': 331,
+  '2023-24': 348,
+  '2024-25': 363,
+  '2025-26': 376,
+  '2026-27': 384
+});
+
+const CII_YEARS = Object.keys(CII_TABLE);
+const SALE_YEARS = ['2024-25', '2025-26', '2026-27'];
+
+function clampNumber(val, min, max, fallback) {
+  const n = Number(val);
+  if (!Number.isFinite(n)) return fallback;
+  return Math.min(max, Math.max(min, n));
+}
+
+function normalizeConfig(input = {}) {
+  const assetType = input.assetType === 'property' ? 'property' : 'equity';
+  const holdingTerm = input.holdingTerm === 'stcg' ? 'stcg' : 'ltcg';
+  const purchaseValue = Math.round(clampNumber(input.purchaseValue, 0, 10_000_000_000, 1_000_000));
+  const saleValue = Math.round(clampNumber(input.saleValue, 0, 10_000_000_000, 1_500_000));
+  const expenses = Math.round(clampNumber(input.expenses, 0, 10_000_000_000, 0));
+  const applyExemption = input.applyExemption !== false;
+  const slabRate = SLAB_RATES.includes(Number(input.slabRate)) ? Number(input.slabRate) : 30;
+  const acquiredBeforeCutoff = input.acquiredBeforeCutoff !== false;
+  let purchaseFy = Object.hasOwn(CII_TABLE, input.purchaseFy) ? input.purchaseFy : '2016-17';
+  const saleFy = SALE_YEARS.includes(input.saleFy) ? input.saleFy : '2025-26';
+  if (CII_YEARS.indexOf(purchaseFy) > CII_YEARS.indexOf(saleFy)) {
+    purchaseFy = saleFy;
+  }
+  const includeCess = input.includeCess !== false;
+  return {
+    assetType,
+    holdingTerm,
+    purchaseValue,
+    saleValue,
+    expenses,
+    applyExemption,
+    slabRate,
+    acquiredBeforeCutoff,
+    purchaseFy,
+    saleFy,
+    includeCess
+  };
+}
+
+// Deterministic Indian numbering comma formatting (e.g., 12,50,000) without ICU quirks.
+function formatIndianNumber(value) {
+  const rounded = Math.round(Math.abs(Number(value) || 0));
+  const str = String(rounded);
+  if (str.length <= 3) return str;
+  const lastThree = str.slice(-3);
+  const rest = str.slice(0, -3);
+  const grouped = rest.replace(/\B(?=(\d{2})+(?!\d))/g, ',');
+  return grouped + ',' + lastThree;
+}
+
+function formatINR(value) {
+  const num = Math.round(Number(value) || 0);
+  return (num < 0 ? '−₹' : '₹') + formatIndianNumber(num);
+}
+
+function formatShortINR(value) {
+  const num = Number(value) || 0;
+  const abs = Math.abs(num);
+  const sign = num < 0 ? '−' : '';
+  if (abs >= 10_000_000) return `${sign}₹${(abs / 10_000_000).toFixed(2)} Cr`;
+  if (abs >= 100_000) return `${sign}₹${(abs / 100_000).toFixed(2)} L`;
+  return formatINR(num);
+}
+
+function applyCess(baseTax, includeCess) {
+  const base = Math.round(baseTax);
+  const cess = includeCess ? Math.round(base * CESS_RATE) : 0;
+  return { baseTax: base, cess, totalTax: base + cess };
+}
+
+function calculateCapitalGains(input = {}) {
+  const cfg = normalizeConfig(input);
+  const grossGain = cfg.saleValue - cfg.purchaseValue - cfg.expenses;
+  const isLoss = grossGain <= 0;
+
+  let exemptionUsed = 0;
+  let taxableGain = Math.max(0, grossGain);
+  let baseRate = 0;
+  let baseTax = 0;
+  let cess = 0;
+  let totalTax = 0;
+  let comparison = null;
+  let status = 'taxable';
+
+  if (cfg.assetType === 'equity') {
+    if (cfg.holdingTerm === 'stcg') {
+      baseRate = EQUITY_STCG_RATE;
+      ({ baseTax, cess, totalTax } = applyCess(taxableGain * baseRate, cfg.includeCess));
+      status = isLoss ? 'loss' : 'stcg';
+    } else {
+      const limit = cfg.applyExemption ? EQUITY_LTCG_EXEMPTION : 0;
+      exemptionUsed = isLoss ? 0 : Math.min(grossGain, limit);
+      taxableGain = Math.max(0, grossGain - exemptionUsed);
+      baseRate = EQUITY_LTCG_RATE;
+      ({ baseTax, cess, totalTax } = applyCess(taxableGain * baseRate, cfg.includeCess));
+      if (isLoss) status = 'loss';
+      else if (taxableGain === 0) status = 'exempt';
+      else status = 'ltcg';
+    }
+  } else if (cfg.holdingTerm === 'stcg') {
+    baseRate = cfg.slabRate / 100;
+    ({ baseTax, cess, totalTax } = applyCess(taxableGain * baseRate, cfg.includeCess));
+    status = isLoss ? 'loss' : (cfg.slabRate === 0 ? 'exempt' : 'stcg');
+  } else {
+    // Property LTCG (>= 24 months)
+    const noIdxTaxable = Math.max(0, grossGain);
+    const noIdx = applyCess(noIdxTaxable * PROPERTY_LTCG_NO_INDEX_RATE, cfg.includeCess);
+
+    if (cfg.acquiredBeforeCutoff) {
+      const purchaseCii = CII_TABLE[cfg.purchaseFy];
+      const saleCii = CII_TABLE[cfg.saleFy];
+      const indexedPurchase = Math.round(cfg.purchaseValue * (saleCii / purchaseCii));
+      const indexedGainRaw = cfg.saleValue - indexedPurchase - cfg.expenses;
+      const idxTaxable = Math.max(0, indexedGainRaw);
+      const idx = applyCess(idxTaxable * PROPERTY_LTCG_INDEX_RATE, cfg.includeCess);
+
+      const indexedWins = idx.totalTax < noIdx.totalTax;
+      const tie = idx.totalTax === noIdx.totalTax;
+      const winner = indexedWins ? 'indexed' : 'without';
+      const savings = Math.abs(noIdx.totalTax - idx.totalTax);
+
+      comparison = {
+        purchaseCii,
+        saleCii,
+        indexedPurchase,
+        indexedGainRaw,
+        without: {
+          rate: PROPERTY_LTCG_NO_INDEX_RATE,
+          taxableGain: noIdxTaxable,
+          ...noIdx
+        },
+        indexed: {
+          rate: PROPERTY_LTCG_INDEX_RATE,
+          taxableGain: idxTaxable,
+          indexedLossNote: indexedGainRaw < 0,
+          ...idx
+        },
+        winner,
+        tie,
+        savings
+      };
+
+      if (indexedWins) {
+        taxableGain = idxTaxable;
+        baseRate = PROPERTY_LTCG_INDEX_RATE;
+        baseTax = idx.baseTax;
+        cess = idx.cess;
+        totalTax = idx.totalTax;
+      } else {
+        taxableGain = noIdxTaxable;
+        baseRate = PROPERTY_LTCG_NO_INDEX_RATE;
+        baseTax = noIdx.baseTax;
+        cess = noIdx.cess;
+        totalTax = noIdx.totalTax;
+      }
+      if (isLoss) status = 'loss';
+      else if (totalTax === 0) status = 'exempt';
+      else status = indexedWins ? 'indexedWins' : 'withoutWins';
+    } else {
+      taxableGain = noIdxTaxable;
+      baseRate = PROPERTY_LTCG_NO_INDEX_RATE;
+      baseTax = noIdx.baseTax;
+      cess = noIdx.cess;
+      totalTax = noIdx.totalTax;
+      status = isLoss ? 'loss' : 'ltcg';
+    }
+  }
+
+  const netProceedsAfterTax = Math.max(0, cfg.saleValue - cfg.expenses - totalTax);
+  const netGainAfterTax = grossGain - totalTax;
+  const effectiveRateOnGain = grossGain > 0 ? (totalTax / grossGain) * 100 : 0;
+
+  return {
+    config: cfg,
+    grossGain,
+    isLoss,
+    exemptionUsed,
+    taxableGain,
+    baseRate,
+    baseTax,
+    cess,
+    totalTax,
+    netProceedsAfterTax,
+    netGainAfterTax,
+    effectiveRateOnGain,
+    comparison,
+    status
+  };
+}
+
+if (typeof module !== 'undefined') {
+  module.exports = {
+    EQUITY_STCG_RATE,
+    EQUITY_LTCG_RATE,
+    EQUITY_LTCG_EXEMPTION,
+    PROPERTY_LTCG_NO_INDEX_RATE,
+    PROPERTY_LTCG_INDEX_RATE,
+    CESS_RATE,
+    SLAB_RATES,
+    CII_TABLE,
+    CII_YEARS,
+    SALE_YEARS,
+    normalizeConfig,
+    formatINR,
+    formatShortINR,
+    calculateCapitalGains
+  };
+}
+</script>
+<script>
+'use strict';
+
+const el = id => document.getElementById(id);
+const storageKey = 'in-capital-gains.language';
+const stateKey = 'in-capital-gains.state.v1';
+const language = el('language');
+const dialog = document.querySelector('dialog');
+const toast = el('toast');
+const toastText = el('toastText');
+const undoBtn = el('undoBtn');
+
+const DEFAULT_STATE = Object.freeze({
+  schemaVersion: 1,
+  assetType: 'equity',
+  holdingTerm: 'ltcg',
+  purchaseValue: 1000000,
+  saleValue: 1500000,
+  expenses: 0,
+  applyExemption: true,
+  slabRate: 30,
+  acquiredBeforeCutoff: true,
+  purchaseFy: '2016-17',
+  saleFy: '2025-26',
+  includeCess: true
+});
+
+let state = loadState();
+let lastUndoSnapshot = null;
+let toastTimer = 0;
+
+function showToast(message, options = {}) {
+  if (!toast || !toastText) return;
+  const durationMs = options.durationMs ?? 1800;
+  clearTimeout(toastTimer);
+  toastText.textContent = String(message ?? '');
+  if (options.canUndo && undoBtn) {
+    undoBtn.hidden = false;
+    toast.classList.add('has-action');
+  } else if (undoBtn) {
+    undoBtn.hidden = true;
+    toast.classList.remove('has-action');
+  }
+  if (typeof toast.showPopover === 'function') {
+    try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+    try { toast.showPopover(); } catch {}
+  }
+  toast.classList.add('show');
+  toastTimer = setTimeout(() => {
+    toast.classList.remove('show', 'has-action');
+    if (undoBtn) undoBtn.hidden = true;
+    if (typeof toast.hidePopover === 'function') {
+      try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+    }
+  }, durationMs);
+}
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem('archive:in-capital-gains:v001:' + stateKey);
+    if (!raw) return normalizeConfig(DEFAULT_STATE);
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== 'object') return normalizeConfig(DEFAULT_STATE);
+    return normalizeConfig(parsed);
+  } catch {
+    return normalizeConfig(DEFAULT_STATE);
+  }
+}
+
+function saveState() {
+  try {
+    localStorage.setItem('archive:in-capital-gains:v001:' + stateKey, JSON.stringify({ ...state, schemaVersion: 1 }));
+  } catch {
+    // Ignore storage quota or private mode restrictions cleanly.
+  }
+}
+
+// Populate CII financial year selectors.
+const purchaseFySelect = el('purchaseFy');
+const saleFySelect = el('saleFy');
+for (const fy of CII_YEARS) {
+  purchaseFySelect.add(new Option(`FY ${fy} (CII ${CII_TABLE[fy]})`, fy));
+}
+for (const fy of SALE_YEARS) {
+  saleFySelect.add(new Option(`FY ${fy} (CII ${CII_TABLE[fy]})`, fy));
+}
+
+let choice = matchLanguage(new URLSearchParams(location.search).get('lang'));
+try { choice ||= matchLanguage(localStorage.getItem('archive:in-capital-gains:v001:' + storageKey)); } catch {}
+el('version').textContent = RELEASE;
+language.add(new Option('', 'auto'));
+for (const [code, text] of Object.entries(messages)) language.add(new Option(text.name, code));
+
+function currentLang() {
+  return choice || detectLanguage(navigator.languages, navigator.language);
+}
+
+function translate() {
+  const code = currentLang();
+  const t = messages[code];
+  document.documentElement.lang = code;
+  document.documentElement.dir = 'ltr';
+  document.title = t.appTitle;
+  el('appTitle').textContent = t.appTitle;
+  language.options[0].textContent = t.auto;
+  language.value = choice || 'auto';
+  for (const id of ['language', 'help', 'close']) {
+    const node = el(id);
+    if (node) node.setAttribute('aria-label', t[id]);
+  }
+  for (const node of document.querySelectorAll('[data-text]')) {
+    const key = node.dataset.text;
+    if (Object.hasOwn(t, key)) node.textContent = t[key];
+  }
+  const moreApps = el('moreApps');
+  if (moreApps) moreApps.setAttribute('aria-label', t.moreAppsAria);
+  const fb = el('feedback');
+  if (fb) {
+    const ver = typeof RELEASE === 'string' ? RELEASE : '';
+    const params = new URLSearchParams({ app: 'in-capital-gains', v: ver, lang: code });
+    fb.setAttribute('href', 'https://peterkuo.github.io/webApps/feedback/?' + params.toString());
+  }
+  render();
+}
+
+language.onchange = () => {
+  choice = matchLanguage(language.value);
+  try {
+    if (choice) localStorage.setItem('archive:in-capital-gains:v001:' + storageKey, choice);
+    else localStorage.removeItem('archive:in-capital-gains:v001:' + storageKey);
+  } catch {}
+  if (location.protocol !== 'file:') {
+    const url = new URL(location.href);
+    url.searchParams.delete('lang');
+    history.replaceState(null, '', url);
+  }
+  translate();
+};
+
+window.addEventListener('languagechange', () => { if (!choice) translate(); });
+el('help').onclick = () => dialog.showModal();
+
+function svgEl(tag, attrs = {}, text = '') {
+  const node = document.createElementNS('http://www.w3.org/2000/svg', tag);
+  for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, String(v));
+  if (text) node.textContent = text;
+  return node;
+}
+
+function renderChart(result, t) {
+  const svg = el('taxSvg');
+  if (!svg) return;
+  const W = 640;
+  const H = 164;
+  const nodes = [];
+
+  if (result.comparison) {
+    // Property LTCG side-by-side horizontal bar comparison: 12.5% Flat vs 20% Indexed
+    const { without, indexed, winner, tie } = result.comparison;
+    const maxTax = Math.max(1, without.totalTax, indexed.totalTax);
+    const barMaxW = 330;
+    const startX = 148;
+
+    const rows = [
+      {
+        label: t.chartNoIdx,
+        sub: formatINR(without.taxableGain),
+        tax: without.totalTax,
+        isWinner: !tie && winner === 'without',
+        y: 28
+      },
+      {
+        label: t.chartWithIdx,
+        sub: formatINR(indexed.taxableGain),
+        tax: indexed.totalTax,
+        isWinner: !tie && winner === 'indexed',
+        y: 94
+      }
+    ];
+
+    for (const r of rows) {
+      const w = r.tax > 0 ? Math.max(8, (r.tax / maxTax) * barMaxW) : 4;
+      const fill = r.isWinner ? '#2f5746' : '#9c988a';
+      nodes.push(svgEl('text', {
+        x: 16, y: r.y + 18, fill: '#252f28', 'font-size': 13, 'font-weight': r.isWinner ? 700 : 600
+      }, r.label));
+      nodes.push(svgEl('text', {
+        x: 16, y: r.y + 36, fill: '#5b665e', 'font-size': 11
+      }, r.sub));
+      nodes.push(svgEl('rect', {
+        x: startX, y: r.y + 4, width: barMaxW, height: 32, rx: 7, fill: '#ebe8dd'
+      }));
+      nodes.push(svgEl('rect', {
+        x: startX, y: r.y + 4, width: w, height: 32, rx: 7, fill
+      }));
+      const valX = startX + barMaxW + 14;
+      nodes.push(svgEl('text', {
+        x: valX, y: r.y + 24, fill: r.isWinner ? '#2f5746' : '#252f28', 'font-size': 14, 'font-weight': 700
+      }, formatINR(r.tax)));
+      if (r.isWinner) {
+        nodes.push(svgEl('text', {
+          x: valX, y: r.y + 40, fill: '#2f5746', 'font-size': 11, 'font-weight': 700
+        }, '✓ ' + t.chartRecommended));
+      }
+    }
+  } else {
+    // Stacked horizontal gain split bar: Exempt + Net Gain Kept + Tax Payable
+    const padX = 24;
+    const barW = W - padX * 2;
+    const barY = 54;
+    const barH = 38;
+
+    nodes.push(svgEl('rect', {
+      x: padX, y: barY, width: barW, height: barH, rx: 9, fill: '#ebe8dd'
+    }));
+
+    if (result.grossGain <= 0) {
+      nodes.push(svgEl('rect', {
+        x: padX, y: barY, width: barW, height: barH, rx: 9, fill: '#d8d5c9'
+      }));
+      nodes.push(svgEl('text', {
+        x: W / 2, y: barY + 24, 'text-anchor': 'middle', fill: '#5b665e', 'font-size': 14, 'font-weight': 600
+      }, t.statusLoss + ' · ' + formatINR(result.grossGain)));
+    } else {
+      const total = result.grossGain;
+      const exemptW = (result.exemptionUsed / total) * barW;
+      const taxW = (result.totalTax / total) * barW;
+      const keptW = Math.max(0, barW - exemptW - taxW);
+
+      let cursor = padX;
+      if (exemptW > 0.5) {
+        nodes.push(svgEl('rect', {
+          x: cursor, y: barY, width: exemptW, height: barH, rx: 0, fill: '#c98a2c'
+        }));
+        cursor += exemptW;
+      }
+      if (keptW > 0.5) {
+        nodes.push(svgEl('rect', {
+          x: cursor, y: barY, width: keptW, height: barH, rx: 0, fill: '#2f5746'
+        }));
+        cursor += keptW;
+      }
+      if (taxW > 0.5) {
+        nodes.push(svgEl('rect', {
+          x: cursor, y: barY, width: taxW, height: barH, rx: 0, fill: '#a63429'
+        }));
+      }
+
+      // Labels above and below the bar
+      nodes.push(svgEl('text', {
+        x: padX, y: 38, fill: '#252f28', 'font-size': 13, 'font-weight': 700
+      }, `${t.bdGrossLabel}: ${formatINR(result.grossGain)}`));
+      nodes.push(svgEl('text', {
+        x: padX + barW, y: 38, 'text-anchor': 'end', fill: '#a63429', 'font-size': 13, 'font-weight': 700
+      }, `${t.legendTax}: ${formatINR(result.totalTax)}`));
+
+      nodes.push(svgEl('text', {
+        x: padX, y: barY + barH + 26, fill: '#2f5746', 'font-size': 12.5, 'font-weight': 600
+      }, `${t.legendKept}: ${formatINR(result.netGainAfterTax)}`));
+      if (result.exemptionUsed > 0) {
+        nodes.push(svgEl('text', {
+          x: padX + barW, y: barY + barH + 26, 'text-anchor': 'end', fill: '#9a5b13', 'font-size': 12.5, 'font-weight': 600
+        }, `${t.bdReliefExempt}: ${formatINR(result.exemptionUsed)}`));
+      }
+    }
+  }
+
+  svg.replaceChildren(...nodes);
+}
+
+function render() {
+  const code = currentLang();
+  const t = messages[code];
+  const result = calculateCapitalGains(state);
+  state = result.config;
+
+  // Dynamic term sub-labels based on asset type
+  el('termStcgSub').textContent = state.assetType === 'equity' ? t.termEquityShort : t.termPropertyShort;
+  el('termLtcgSub').textContent = state.assetType === 'equity' ? t.termEquityLong : t.termPropertyLong;
+
+  // Context panels visibility
+  el('equityLtcgPanel').hidden = !(state.assetType === 'equity' && state.holdingTerm === 'ltcg');
+  el('propertyStcgPanel').hidden = !(state.assetType === 'property' && state.holdingTerm === 'stcg');
+  el('propertyLtcgPanel').hidden = !(state.assetType === 'property' && state.holdingTerm === 'ltcg');
+  el('ciiSelectors').hidden = !state.acquiredBeforeCutoff;
+
+  // Hero status pill & metrics
+  const pill = el('statusPill');
+  const ratePct = (result.baseRate * 100).toFixed(state.assetType === 'equity' && state.holdingTerm === 'stcg' ? 0 : result.baseRate === 0.125 ? 1 : 0);
+  if (result.status === 'loss') {
+    pill.dataset.status = 'loss';
+    pill.textContent = t.statusLoss;
+  } else if (result.status === 'exempt') {
+    pill.dataset.status = 'ltcg';
+    pill.textContent = t.statusExempt;
+  } else if (result.status === 'indexedWins') {
+    pill.dataset.status = 'ltcg';
+    pill.textContent = t.statusIndexedWins;
+  } else if (result.status === 'withoutWins') {
+    pill.dataset.status = 'ltcg';
+    pill.textContent = t.statusWithoutWins;
+  } else if (state.holdingTerm === 'stcg') {
+    pill.dataset.status = 'stcg';
+    pill.textContent = t.statusStcg.replace('{rate}', ratePct);
+  } else {
+    pill.dataset.status = 'ltcg';
+    pill.textContent = t.statusLtcg.replace('{rate}', ratePct);
+  }
+
+  el('totalTaxValue').textContent = formatINR(result.totalTax);
+  el('effectiveRateText').textContent = t.effectiveRate
+    .replace('{rate}', result.effectiveRateOnGain.toFixed(2))
+    .replace('{net}', formatINR(result.netGainAfterTax));
+
+  if (result.comparison && !result.comparison.tie) {
+    const winnerLabel = result.comparison.winner === 'indexed' ? t.winnerIndexed : t.winnerWithout;
+    el('heroFootLabel').textContent = t.heroFootSavings.replace('{winner}', winnerLabel);
+    el('heroFootValue').textContent = formatINR(result.comparison.savings);
+  } else {
+    el('heroFootLabel').textContent = t.heroFootTaxable;
+    el('heroFootValue').textContent = formatINR(result.taxableGain);
+  }
+
+  // Pressed states
+  for (const btn of document.querySelectorAll('[data-asset]')) {
+    btn.setAttribute('aria-pressed', String(btn.dataset.asset === state.assetType));
+  }
+  for (const btn of document.querySelectorAll('[data-term]')) {
+    btn.setAttribute('aria-pressed', String(btn.dataset.term === state.holdingTerm));
+  }
+  for (const btn of document.querySelectorAll('[data-exemption]')) {
+    const active = (btn.dataset.exemption === 'yes') === state.applyExemption;
+    btn.setAttribute('aria-pressed', String(active));
+  }
+  for (const btn of document.querySelectorAll('[data-slab]')) {
+    btn.setAttribute('aria-pressed', String(Number(btn.dataset.slab) === state.slabRate));
+  }
+  for (const btn of document.querySelectorAll('[data-cutoff]')) {
+    const active = (btn.dataset.cutoff === 'before') === state.acquiredBeforeCutoff;
+    btn.setAttribute('aria-pressed', String(active));
+  }
+  for (const btn of document.querySelectorAll('[data-cess]')) {
+    const active = (btn.dataset.cess === 'yes') === state.includeCess;
+    btn.setAttribute('aria-pressed', String(active));
+  }
+
+  // Numeric inputs sync
+  const syncNum = (inputId, shortId, value) => {
+    const inp = el(inputId);
+    if (document.activeElement !== inp) inp.value = String(value);
+    el(shortId).textContent = '= ' + formatShortINR(value);
+  };
+  syncNum('purchaseInput', 'purchaseShort', state.purchaseValue);
+  syncNum('saleInput', 'saleShort', state.saleValue);
+  syncNum('expensesInput', 'expensesShort', state.expenses);
+
+  purchaseFySelect.value = state.purchaseFy;
+  saleFySelect.value = state.saleFy;
+
+  // Chart header & legend
+  el('chartTitle').textContent = result.comparison ? t.chartTitleComparison : t.chartTitleSplit;
+  el('chartLegend').hidden = Boolean(result.comparison);
+
+  const lossBanner = el('indexedLossNotice');
+  lossBanner.hidden = !(result.comparison && result.comparison.indexed.indexedLossNote);
+
+  // Breakdown cells
+  el('bdGrossGain').textContent = formatINR(result.grossGain);
+  if (result.comparison) {
+    el('bdReliefLabel').textContent = t.bdReliefIndexed;
+    el('bdReliefVal').textContent = formatINR(result.comparison.indexedPurchase);
+  } else if (state.assetType === 'equity' && state.holdingTerm === 'ltcg') {
+    el('bdReliefLabel').textContent = t.bdReliefExempt;
+    el('bdReliefVal').textContent = formatINR(result.exemptionUsed);
+  } else {
+    el('bdReliefLabel').textContent = t.bdReliefNone;
+    el('bdReliefVal').textContent = formatINR(state.purchaseValue + state.expenses);
+  }
+  el('bdTaxable').textContent = formatINR(result.taxableGain);
+  el('bdTaxSplitLabel').textContent = state.includeCess ? t.bdTaxSplitLabel : t.bdTaxBaseOnly;
+  el('bdTaxSplit').textContent = state.includeCess
+    ? `${formatINR(result.baseTax)} + ${formatINR(result.cess)}`
+    : formatINR(result.baseTax);
+
+  renderChart(result, t);
+}
+
+function updateState(patch) {
+  state = normalizeConfig({ ...state, ...patch });
+  saveState();
+  render();
+}
+
+for (const btn of document.querySelectorAll('[data-asset]')) {
+  btn.onclick = () => updateState({ assetType: btn.dataset.asset });
+}
+for (const btn of document.querySelectorAll('[data-term]')) {
+  btn.onclick = () => updateState({ holdingTerm: btn.dataset.term });
+}
+for (const btn of document.querySelectorAll('[data-exemption]')) {
+  btn.onclick = () => updateState({ applyExemption: btn.dataset.exemption === 'yes' });
+}
+for (const btn of document.querySelectorAll('[data-slab]')) {
+  btn.onclick = () => updateState({ slabRate: Number(btn.dataset.slab) });
+}
+for (const btn of document.querySelectorAll('[data-cutoff]')) {
+  btn.onclick = () => updateState({ acquiredBeforeCutoff: btn.dataset.cutoff === 'before' });
+}
+for (const btn of document.querySelectorAll('[data-cess]')) {
+  btn.onclick = () => updateState({ includeCess: btn.dataset.cess === 'yes' });
+}
+
+function wireMoneyField(inputId, downId, upId, step, fieldKey) {
+  const inp = el(inputId);
+  el(downId).onclick = () => updateState({ [fieldKey]: Math.max(0, state[fieldKey] - step) });
+  el(upId).onclick = () => updateState({ [fieldKey]: state[fieldKey] + step });
+  inp.oninput = () => {
+    const v = Number(inp.value);
+    if (Number.isFinite(v) && v >= 0) updateState({ [fieldKey]: v });
+  };
+  inp.onblur = () => { inp.value = String(state[fieldKey]); };
+}
+
+wireMoneyField('purchaseInput', 'purchaseDown', 'purchaseUp', 50000, 'purchaseValue');
+wireMoneyField('saleInput', 'saleDown', 'saleUp', 50000, 'saleValue');
+wireMoneyField('expensesInput', 'expensesDown', 'expensesUp', 10000, 'expenses');
+
+purchaseFySelect.onchange = () => updateState({ purchaseFy: purchaseFySelect.value });
+saleFySelect.onchange = () => updateState({ saleFy: saleFySelect.value });
+
+el('copySummary').onclick = async () => {
+  const code = currentLang();
+  const t = messages[code];
+  const res = calculateCapitalGains(state);
+  const assetName = state.assetType === 'equity' ? t.assetEquity : t.assetProperty;
+  const termName = state.holdingTerm === 'stcg' ? t.termStcg : t.termLtcg;
+  const split = state.includeCess
+    ? `${formatINR(res.baseTax)} + ${formatINR(res.cess)}`
+    : formatINR(res.baseTax);
+  const text = t.summaryTemplate
+    .replace('{asset}', assetName)
+    .replace('{term}', termName)
+    .replace('{purchase}', formatINR(state.purchaseValue))
+    .replace('{sale}', formatINR(state.saleValue))
+    .replace('{expenses}', formatINR(state.expenses))
+    .replace('{gross}', formatINR(res.grossGain))
+    .replace('{taxable}', formatINR(res.taxableGain))
+    .replace('{tax}', formatINR(res.totalTax))
+    .replace('{split}', split)
+    .replace('{net}', formatINR(res.netGainAfterTax));
+  try {
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      await navigator.clipboard.writeText(text);
+      showToast(t.copied);
+    } else {
+      showToast(t.copyFallback);
+    }
+  } catch {
+    showToast(t.copyFallback);
+  }
+};
+
+el('resetBtn').onclick = () => {
+  lastUndoSnapshot = { ...state };
+  state = normalizeConfig(DEFAULT_STATE);
+  saveState();
+  render();
+  showToast(messages[currentLang()].resetDone, { durationMs: 4200, canUndo: true });
+};
+
+undoBtn.onclick = () => {
+  if (!lastUndoSnapshot) return;
+  state = normalizeConfig(lastUndoSnapshot);
+  lastUndoSnapshot = null;
+  saveState();
+  render();
+  clearTimeout(toastTimer);
+  toast.classList.remove('show', 'has-action');
+  undoBtn.hidden = true;
+  if (typeof toast.hidePopover === 'function') {
+    try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+  }
+};
+
+const shareBtn = el('share');
+if (shareBtn) {
+  shareBtn.onclick = async () => {
+    const t = messages[currentLang()];
+    const url = /^https?:$/.test(location.protocol) ? location.origin + location.pathname : '';
+    const title = document.title;
+    const summary = url ? `${title} — ${url}` : title;
+    if (typeof navigator.share === 'function') {
+      try {
+        await navigator.share(url ? { title, text: title, url } : { title, text: title });
+        return;
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+      }
+    }
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      try {
+        await navigator.clipboard.writeText(summary);
+        showToast(t.shareCopied);
+        return;
+      } catch {}
+    }
+    try {
+      const area = document.createElement('textarea');
+      area.value = summary;
+      area.setAttribute('readonly', '');
+      area.style.position = 'fixed';
+      area.style.opacity = '0';
+      document.body.append(area);
+      area.select();
+      const ok = document.execCommand('copy');
+      area.remove();
+      showToast(ok ? t.shareCopied : t.shareFailed);
+    } catch {
+      showToast(t.shareFailed);
+    }
+  };
+}
+
+// Global keyboard shortcut '?' to open Help when not typing in an input
+document.addEventListener('keydown', event => {
+  if (event.key === '?' && !event.ctrlKey && !event.metaKey && !event.altKey) {
+    const tag = document.activeElement?.tagName;
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+    if (!dialog.open) {
+      event.preventDefault();
+      dialog.showModal();
+    }
+  }
+});
+
+// Global error boundary fallback
+window.addEventListener('error', () => {
+  showToast('Unexpected error. Use Reset if display looks wrong.', { durationMs: 3000 });
+});
+window.addEventListener('unhandledrejection', () => {
+  showToast('Unexpected error. Use Reset if display looks wrong.', { durationMs: 3000 });
+});
+
+translate();
+</script>
+<script>
+(function enableDownload() {
+  if (!/^https?:$/.test(location.protocol)) return;
+  const link = document.createElement('a');
+  link.href = location.pathname;
+  link.download = 'in-capital-gains-' + RELEASE + '.html';
+  link.dataset.text = 'download';
+  link.textContent = messages[document.documentElement.lang].download;
+  document.querySelector('dialog footer')?.prepend(link);
+  document.addEventListener('keydown', event => {
+    if (event.defaultPrevented || !event.cancelable || event.altKey || event.shiftKey ||
+        event.ctrlKey === event.metaKey || event.key.toLowerCase() !== 's') return;
+    event.preventDefault();
+    if (!event.repeat) link.click();
+  });
+})();
+</script>
+</body>
+</html>
