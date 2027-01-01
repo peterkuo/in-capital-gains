@@ -59,3 +59,17 @@ node C:\projects\webApp\webapp-kit\tools\stability-smoke.mjs in-capital-gains
 - **公關佇列**：已透過 `publish-app.mjs in-capital-gains --sync --queue` 投遞至 `webApps` 待合批收錄。
 
 - 2026-12-27 (v002): 依 R105/R154 補齊 `[hidden] { display: none !important; }` / `#toast:not(:popover-open):not(.show)` 防護，`stability-lint` 0 錯誤與 `stability-smoke` 8/8 通過。
+
+## v003 本機候選增量
+
+phase6 wave5 IN-CAPITAL-GAINS-P3-001 應計 1 盧比與稅額零缺取整提示 local_candidate。Chrome 網頁、離線與邊界恢復證據見 _codex-review/lifecycle-20261229/phase6/wave5/T4/in-capital-gains.json。保留既有工作，未提交、發布或獨立驗收。
+
+## 本機交接
+
+phase9 T4 v003 本機靜態增量。0 錯誤、9 警告 → 0 錯誤、2 警告。LAW_META、複核期限缺完整適用起訖、原始複核日及官方依據，兩項保留待查。 Chrome 桌機與手機尺寸、網頁與離線證據見 _codex-review/lifecycle-20261229/phase9/T4/in-capital-gains.json。未提交、發布或獨立驗收。
+
+## v003 T3-LOW #27 法規修正與 `calculator-kit v1.2` 升級（2027-01-01）
+- **法規修正**：補齊 `holdingMonths` 整數月輸入與嚴格法定邊界（股票 `> 12` 個月為 Sec 112A LTCG、`≤ 12` 個月為 Sec 111A STCG，修復原滿 12 個月誤判為 LTCG 之 Case 4；不動產 `> 24` 個月為 Sec 112 LTCG、`≤ 24` 個月為 STCG 所得稅級距）；全數採整數 paise `HALF_UP` 運算。
+- **架構升級**：升級至鎖定版 `calculator-kit v1.2`（`v1.1.0-shell` + `shell.lock.json`）、單一來源 `tools/calculator-kit/descriptor.json` 編譯 `calc.js` + `calc-descriptor.js`、英／印／繁三語 UI、34 組獨立手算 Oracle（`tools/oracles/compact.json` → `index.json` + `r230-probes.json`）與完整 [test-profile.json](../tools/test-profile.json)（`v003` confirmed）。
+- **法規規格**：[LAW-SPEC.md](./LAW-SPEC.md) 狀態晉升為 `R0-VERIFIED`（Section 5 清零）。
+

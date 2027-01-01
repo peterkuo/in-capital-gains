@@ -1,0 +1,1256 @@
+{
+  "schemaVersion": "1.0.0",
+  "appId": "in-capital-gains",
+  "r230Probes": {
+    "amount": {
+      "digits": 2,
+      "decimal": ".",
+      "group": ",",
+      "allowGrouping": false,
+      "allowSpaceGrouping": false,
+      "signed": false,
+      "empty": null,
+      "zero": 0,
+      "grouped": [
+        "3,00,000.00",
+        null
+      ],
+      "min": "0",
+      "max": "1000000000000",
+      "extra": [
+        [
+          "0",
+          0
+        ],
+        [
+          "125000",
+          12500000
+        ],
+        [
+          "125000.00",
+          12500000
+        ],
+        [
+          "325000.50",
+          32500050
+        ],
+        [
+          "-1.00",
+          null
+        ],
+        [
+          "100000.123",
+          null
+        ]
+      ],
+      "basis": "IN-CG-GAIN: Strict non-negative INR net capital gain parser (0.00..10000000000.00, 2 decimal places / paise, ungrouped, unsigned)"
+    },
+    "fields": {
+      "netGainInrField": {
+        "field": "netGainInr",
+        "outputId": "totalTaxInr",
+        "evaluationDate": "2026-06-01",
+        "valid": [
+          "325000.00",
+          2600000
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "-1.00",
+            null
+          ],
+          [
+            "10000000000.01",
+            null
+          ],
+          [
+            "3,00,000.00",
+            null
+          ],
+          [
+            "300000.123",
+            null
+          ]
+        ],
+        "basis": "Net realized capital gain in INR (0.00..10000000000.00, ungrouped, <=2dp)"
+      },
+      "holdingMonthsField": {
+        "field": "holdingMonths",
+        "outputId": "isLongTerm",
+        "evaluationDate": "2026-06-01",
+        "valid": [
+          "12",
+          false
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "-1",
+            null
+          ],
+          [
+            "1201",
+            null
+          ],
+          [
+            "12.5",
+            null
+          ],
+          [
+            "1,200",
+            null
+          ]
+        ],
+        "basis": "Holding period in integer months (0..1200); >12m LTCG for equity, >24m LTCG for property"
+      },
+      "assetTypeField": {
+        "field": "assetType",
+        "outputId": "ltcgCutoffMonths",
+        "evaluationDate": "2026-06-01",
+        "valid": [
+          "property",
+          24
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "gold",
+            null
+          ],
+          [
+            "debt_mf",
+            null
+          ]
+        ],
+        "basis": "Asset category enum (equity / property)"
+      },
+      "exemptionStatusField": {
+        "field": "exemptionStatus",
+        "outputId": "exemptionUsedInr",
+        "evaluationDate": "2026-06-01",
+        "valid": [
+          "exhausted",
+          0
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "partial",
+            null
+          ],
+          [
+            "true",
+            null
+          ]
+        ],
+        "basis": "Sec 112A ₹1,25,000 annual exemption enum (available / exhausted)"
+      },
+      "slabRatePctField": {
+        "field": "slabRatePct",
+        "outputId": "baseRateBps",
+        "evaluationDate": "2026-06-01",
+        "valid": [
+          "20",
+          1250
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "25",
+            null
+          ],
+          [
+            "40",
+            null
+          ]
+        ],
+        "basis": "Income tax slab rate enum for Property STCG (0/5/10/15/20/30)"
+      },
+      "includeCessField": {
+        "field": "includeCess",
+        "outputId": "cess4Inr",
+        "evaluationDate": "2026-06-01",
+        "valid": [
+          "no",
+          0
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "1",
+            null
+          ],
+          [
+            "true",
+            null
+          ]
+        ],
+        "basis": "4% Health & Education Cess enum (yes / no)"
+      }
+    },
+    "boundaries": {
+      "equity12MonthCutoff": {
+        "field": "holdingMonths",
+        "outputId": "isLongTerm",
+        "evaluationDate": "2026-06-01",
+        "before": [
+          "11",
+          false
+        ],
+        "at": [
+          "12",
+          false
+        ],
+        "after": [
+          "13",
+          true
+        ],
+        "basis": "Sec 111A/112A Listed Equity holding cliff: <= 12 months is STCG (20%); strictly > 12 months (13+) is LTCG (12.5%)"
+      },
+      "equity125kExemptionCliff": {
+        "field": "netGainInr",
+        "outputId": "taxableGainInr",
+        "evaluationDate": "2026-06-01",
+        "before": [
+          "124999.99",
+          0
+        ],
+        "at": [
+          "125000.00",
+          0
+        ],
+        "after": [
+          "125000.01",
+          1
+        ],
+        "basis": "Sec 112A annual exemption cliff: <= ₹1,25,000.00 has ₹0 taxable gain; ₹1,25,000.01 has ₹0.01 (1 paise) taxable gain"
+      }
+    }
+  },
+  "cases": [
+    {
+      "id": "O01",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "in-capital-gains-fy2526",
+      "input": {
+        "assetType": "equity",
+        "holdingMonths": "18",
+        "netGainInr": "125000.00",
+        "exemptionStatus": "available",
+        "slabRatePct": "30",
+        "includeCess": "yes"
+      },
+      "expected": {
+        "isLongTerm": true,
+        "exemptionUsedInr": 12500000,
+        "taxableGainInr": 0,
+        "baseTaxInr": 0,
+        "cess4Inr": 0,
+        "totalTaxInr": 0,
+        "netGainAfterTaxInr": 12500000,
+        "baseRateBps": 1250,
+        "effectiveRateBps": 0,
+        "isFullyExempt": true
+      },
+      "sourceRefs": [
+        "https://www.incometaxindia.gov.in/"
+      ],
+      "derivation": [
+        "LAW-SPEC Case 1: Equity LTCG ₹1,25,000 exact -> ₹0.00 tax — 18m > 12m LTCG; ₹1,25,000 fully covered by Sec 112A exemption -> ₹0 tax"
+      ]
+    },
+    {
+      "id": "O02",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "in-capital-gains-fy2526",
+      "input": {
+        "assetType": "equity",
+        "holdingMonths": "24",
+        "netGainInr": "325000.00",
+        "exemptionStatus": "available",
+        "slabRatePct": "30",
+        "includeCess": "yes"
+      },
+      "expected": {
+        "isLongTerm": true,
+        "exemptionUsedInr": 12500000,
+        "taxableGainInr": 20000000,
+        "baseTaxInr": 2500000,
+        "cess4Inr": 100000,
+        "totalTaxInr": 2600000,
+        "netGainAfterTaxInr": 29900000,
+        "baseRateBps": 1250,
+        "effectiveRateBps": 800,
+        "isFullyExempt": false
+      },
+      "sourceRefs": [
+        "https://www.incometaxindia.gov.in/"
+      ],
+      "derivation": [
+        "LAW-SPEC Case 2: Equity LTCG ₹3,25,000 at 24m -> ₹26,000.00 — Taxable ₹2,00,000 * 12.5% = ₹25,000 + 4% cess ₹1,000 = ₹26,000.00"
+      ]
+    },
+    {
+      "id": "O03",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "in-capital-gains-fy2526",
+      "input": {
+        "assetType": "equity",
+        "holdingMonths": "6",
+        "netGainInr": "100000.00",
+        "exemptionStatus": "available",
+        "slabRatePct": "30",
+        "includeCess": "yes"
+      },
+      "expected": {
+        "isLongTerm": false,
+        "exemptionUsedInr": 0,
+        "taxableGainInr": 10000000,
+        "baseTaxInr": 2000000,
+        "cess4Inr": 80000,
+        "totalTaxInr": 2080000,
+        "netGainAfterTaxInr": 7920000,
+        "baseRateBps": 2000,
+        "effectiveRateBps": 2080,
+        "isFullyExempt": false
+      },
+      "sourceRefs": [
+        "https://www.incometaxindia.gov.in/"
+      ],
+      "derivation": [
+        "LAW-SPEC Case 3: Equity STCG ₹1,00,000 at 6m -> ₹20,800.00 — 6m <= 12m STCG; ₹1,00,000 * 20% = ₹20,000 + 4% cess ₹800 = ₹20,800.00"
+      ]
+    },
+    {
+      "id": "O04",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "in-capital-gains-fy2526",
+      "input": {
+        "assetType": "equity",
+        "holdingMonths": "12",
+        "netGainInr": "50000.00",
+        "exemptionStatus": "available",
+        "slabRatePct": "30",
+        "includeCess": "yes"
+      },
+      "expected": {
+        "isLongTerm": false,
+        "exemptionUsedInr": 0,
+        "taxableGainInr": 5000000,
+        "baseTaxInr": 1000000,
+        "cess4Inr": 40000,
+        "totalTaxInr": 1040000,
+        "netGainAfterTaxInr": 3960000,
+        "baseRateBps": 2000,
+        "effectiveRateBps": 2080,
+        "isFullyExempt": false
+      },
+      "sourceRefs": [
+        "https://www.incometaxindia.gov.in/"
+      ],
+      "derivation": [
+        "LAW-SPEC Case 4: Exact 12m boundary -> STCG 20% (₹50,000 -> ₹10,400.00) — Exact 12m is NOT > 12m -> STCG Sec 111A: ₹50,000 * 20% = ₹10,000 + ₹400 cess = ₹10,400.00"
+      ]
+    },
+    {
+      "id": "O05",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "in-capital-gains-fy2526",
+      "input": {
+        "assetType": "equity",
+        "holdingMonths": "15",
+        "netGainInr": "525000.00",
+        "exemptionStatus": "available",
+        "slabRatePct": "30",
+        "includeCess": "yes"
+      },
+      "expected": {
+        "isLongTerm": true,
+        "exemptionUsedInr": 12500000,
+        "taxableGainInr": 40000000,
+        "baseTaxInr": 5000000,
+        "cess4Inr": 200000,
+        "totalTaxInr": 5200000,
+        "netGainAfterTaxInr": 47300000,
+        "baseRateBps": 1250,
+        "effectiveRateBps": 990,
+        "isFullyExempt": false
+      },
+      "sourceRefs": [
+        "https://www.incometaxindia.gov.in/"
+      ],
+      "derivation": [
+        "LAW-SPEC Case 5: Equity LTCG ₹5,25,000 at 15m -> ₹52,000.00 — Taxable ₹4,00,000 * 12.5% = ₹50,000 + ₹2,000 cess = ₹52,000.00"
+      ]
+    },
+    {
+      "id": "O06",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "in-capital-gains-fy2526",
+      "input": {
+        "assetType": "equity",
+        "holdingMonths": "18",
+        "netGainInr": "300000.00",
+        "exemptionStatus": "available",
+        "slabRatePct": "30",
+        "includeCess": "yes"
+      },
+      "expected": {
+        "isLongTerm": true,
+        "exemptionUsedInr": 12500000,
+        "taxableGainInr": 17500000,
+        "baseTaxInr": 2187500,
+        "cess4Inr": 87500,
+        "totalTaxInr": 2275000,
+        "netGainAfterTaxInr": 27725000,
+        "effectiveRateBps": 758
+      },
+      "sourceRefs": [
+        "https://www.incometaxindia.gov.in/"
+      ],
+      "derivation": [
+        "Default scenario: Equity LTCG 18m ₹3,00,000 -> ₹22,750.00 — Taxable ₹1,75,000 * 12.5% = ₹21,875 + ₹875 cess = ₹22,750.00"
+      ]
+    },
+    {
+      "id": "O07",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "in-capital-gains-fy2526",
+      "input": {
+        "assetType": "equity",
+        "holdingMonths": "11",
+        "netGainInr": "200000.00",
+        "exemptionStatus": "available",
+        "slabRatePct": "30",
+        "includeCess": "yes"
+      },
+      "expected": {
+        "isLongTerm": false,
+        "exemptionUsedInr": 0,
+        "taxableGainInr": 20000000,
+        "baseTaxInr": 4000000,
+        "cess4Inr": 160000,
+        "totalTaxInr": 4160000,
+        "effectiveRateBps": 2080
+      },
+      "sourceRefs": [
+        "https://www.incometaxindia.gov.in/"
+      ],
+      "derivation": [
+        "Boundary 11m Equity STCG ₹2,00,000 -> ₹41,600.00 — 11m <= 12m STCG; ₹2L * 20% = ₹40k + ₹1,600 cess = ₹41,600"
+      ]
+    },
+    {
+      "id": "O08",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "in-capital-gains-fy2526",
+      "input": {
+        "assetType": "equity",
+        "holdingMonths": "12",
+        "netGainInr": "200000.00",
+        "exemptionStatus": "available",
+        "slabRatePct": "30",
+        "includeCess": "yes"
+      },
+      "expected": {
+        "isLongTerm": false,
+        "exemptionUsedInr": 0,
+        "taxableGainInr": 20000000,
+        "baseTaxInr": 4000000,
+        "cess4Inr": 160000,
+        "totalTaxInr": 4160000,
+        "baseRateBps": 2000
+      },
+      "sourceRefs": [
+        "https://www.incometaxindia.gov.in/"
+      ],
+      "derivation": [
+        "Boundary 12m exact Equity STCG ₹2,00,000 -> ₹41,600.00 — 12m exact stays STCG (Sec 111A); no ₹1.25L exemption"
+      ]
+    },
+    {
+      "id": "O09",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "in-capital-gains-fy2526",
+      "input": {
+        "assetType": "equity",
+        "holdingMonths": "13",
+        "netGainInr": "200000.00",
+        "exemptionStatus": "available",
+        "slabRatePct": "30",
+        "includeCess": "yes"
+      },
+      "expected": {
+        "isLongTerm": true,
+        "exemptionUsedInr": 12500000,
+        "taxableGainInr": 7500000,
+        "baseTaxInr": 937500,
+        "cess4Inr": 37500,
+        "totalTaxInr": 975000,
+        "effectiveRateBps": 488
+      },
+      "sourceRefs": [
+        "https://www.incometaxindia.gov.in/"
+      ],
+      "derivation": [
+        "Boundary 13m Equity LTCG ₹2,00,000 -> ₹9,750.00 — 13m > 12m LTCG; taxable ₹75,000 * 12.5% = ₹9,375 + ₹375 cess = ₹9,750; 487.5 bps -> 488"
+      ]
+    },
+    {
+      "id": "O10",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "in-capital-gains-fy2526",
+      "input": {
+        "assetType": "equity",
+        "holdingMonths": "18",
+        "netGainInr": "124999.99",
+        "exemptionStatus": "available",
+        "slabRatePct": "30",
+        "includeCess": "yes"
+      },
+      "expected": {
+        "exemptionUsedInr": 12499999,
+        "taxableGainInr": 0,
+        "baseTaxInr": 0,
+        "cess4Inr": 0,
+        "totalTaxInr": 0,
+        "isFullyExempt": true
+      },
+      "sourceRefs": [
+        "https://www.incometaxindia.gov.in/"
+      ],
+      "derivation": [
+        "Exemption cliff ₹1,24,999.99 Equity LTCG -> ₹0.00 — 1 paise below ₹1,25,000 exemption -> ₹0 tax"
+      ]
+    },
+    {
+      "id": "O11",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "in-capital-gains-fy2526",
+      "input": {
+        "assetType": "equity",
+        "holdingMonths": "18",
+        "netGainInr": "125000.01",
+        "exemptionStatus": "available",
+        "slabRatePct": "30",
+        "includeCess": "yes"
+      },
+      "expected": {
+        "exemptionUsedInr": 12500000,
+        "taxableGainInr": 1,
+        "baseTaxInr": 0,
+        "cess4Inr": 0,
+        "totalTaxInr": 0,
+        "isFullyExempt": true
+      },
+      "sourceRefs": [
+        "https://www.incometaxindia.gov.in/"
+      ],
+      "derivation": [
+        "Exemption cliff ₹1,25,000.01 Equity LTCG -> 1 paise taxable, ₹0.00 tax — 1 paise * 12.5% = 0.125 paise -> rounds HALF_UP to 0 paise"
+      ]
+    },
+    {
+      "id": "O12",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "in-capital-gains-fy2526",
+      "input": {
+        "assetType": "equity",
+        "holdingMonths": "18",
+        "netGainInr": "125000.04",
+        "exemptionStatus": "available",
+        "slabRatePct": "30",
+        "includeCess": "yes"
+      },
+      "expected": {
+        "exemptionUsedInr": 12500000,
+        "taxableGainInr": 4,
+        "baseTaxInr": 1,
+        "cess4Inr": 0,
+        "totalTaxInr": 1,
+        "isFullyExempt": false
+      },
+      "sourceRefs": [
+        "https://www.incometaxindia.gov.in/"
+      ],
+      "derivation": [
+        "Exemption cliff ₹1,25,000.04 Equity LTCG -> 1 paise base tax — 4 paise * 12.5% = 0.5 paise -> rounds HALF_UP to 1 paise; 4% cess = 0.04 -> 0"
+      ]
+    },
+    {
+      "id": "O13",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "in-capital-gains-fy2526",
+      "input": {
+        "assetType": "equity",
+        "holdingMonths": "18",
+        "netGainInr": "300000.00",
+        "exemptionStatus": "exhausted",
+        "slabRatePct": "30",
+        "includeCess": "yes"
+      },
+      "expected": {
+        "exemptionUsedInr": 0,
+        "taxableGainInr": 30000000,
+        "baseTaxInr": 3750000,
+        "cess4Inr": 150000,
+        "totalTaxInr": 3900000,
+        "netGainAfterTaxInr": 26100000,
+        "effectiveRateBps": 1300
+      },
+      "sourceRefs": [
+        "https://www.incometaxindia.gov.in/"
+      ],
+      "derivation": [
+        "Equity LTCG ₹3,00,000 with exemption exhausted -> ₹39,000.00 — No exemption: ₹3L * 12.5% = ₹37,500 + ₹1,500 cess = ₹39,000 (13.00%)"
+      ]
+    },
+    {
+      "id": "O14",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "in-capital-gains-fy2526",
+      "input": {
+        "assetType": "equity",
+        "holdingMonths": "18",
+        "netGainInr": "125000.00",
+        "exemptionStatus": "exhausted",
+        "slabRatePct": "30",
+        "includeCess": "yes"
+      },
+      "expected": {
+        "exemptionUsedInr": 0,
+        "taxableGainInr": 12500000,
+        "baseTaxInr": 1562500,
+        "cess4Inr": 62500,
+        "totalTaxInr": 1625000,
+        "effectiveRateBps": 1300
+      },
+      "sourceRefs": [
+        "https://www.incometaxindia.gov.in/"
+      ],
+      "derivation": [
+        "Equity LTCG ₹1,25,000 with exemption exhausted -> ₹16,250.00 — ₹1.25L * 12.5% = ₹15,625 + ₹625 cess = ₹16,250"
+      ]
+    },
+    {
+      "id": "O15",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "in-capital-gains-fy2526",
+      "input": {
+        "assetType": "equity",
+        "holdingMonths": "18",
+        "netGainInr": "0.00",
+        "exemptionStatus": "available",
+        "slabRatePct": "30",
+        "includeCess": "yes"
+      },
+      "expected": {
+        "exemptionUsedInr": 0,
+        "taxableGainInr": 0,
+        "baseTaxInr": 0,
+        "cess4Inr": 0,
+        "totalTaxInr": 0,
+        "effectiveRateBps": 0,
+        "isFullyExempt": false
+      },
+      "sourceRefs": [
+        "https://www.incometaxindia.gov.in/"
+      ],
+      "derivation": [
+        "Zero gain ₹0.00 Equity LTCG -> ₹0.00 — Zero gain yields ₹0 tax and 0 bps effective rate"
+      ]
+    },
+    {
+      "id": "O16",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "in-capital-gains-fy2526",
+      "input": {
+        "assetType": "equity",
+        "holdingMonths": "0",
+        "netGainInr": "100000.00",
+        "exemptionStatus": "available",
+        "slabRatePct": "30",
+        "includeCess": "yes"
+      },
+      "expected": {
+        "isLongTerm": false,
+        "taxableGainInr": 10000000,
+        "baseTaxInr": 2000000,
+        "cess4Inr": 80000,
+        "totalTaxInr": 2080000
+      },
+      "sourceRefs": [
+        "https://www.incometaxindia.gov.in/"
+      ],
+      "derivation": [
+        "Zero months holding (0m intraday/delivery STCG) ₹1,00,000 -> ₹20,800.00 — 0m <= 12m STCG 20% + 4% cess = ₹20,800"
+      ]
+    },
+    {
+      "id": "O17",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "in-capital-gains-fy2526",
+      "input": {
+        "assetType": "equity",
+        "holdingMonths": "24",
+        "netGainInr": "325000.00",
+        "exemptionStatus": "available",
+        "slabRatePct": "30",
+        "includeCess": "no"
+      },
+      "expected": {
+        "taxableGainInr": 20000000,
+        "baseTaxInr": 2500000,
+        "cess4Inr": 0,
+        "totalTaxInr": 2500000,
+        "netGainAfterTaxInr": 30000000
+      },
+      "sourceRefs": [
+        "https://www.incometaxindia.gov.in/"
+      ],
+      "derivation": [
+        "Equity LTCG ₹3,25,000 Cess OFF -> ₹25,000.00 base only — Base 12.5% on ₹2L = ₹25,000; cess excluded"
+      ]
+    },
+    {
+      "id": "O18",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "in-capital-gains-fy2526",
+      "input": {
+        "assetType": "equity",
+        "holdingMonths": "6",
+        "netGainInr": "100000.00",
+        "exemptionStatus": "available",
+        "slabRatePct": "30",
+        "includeCess": "no"
+      },
+      "expected": {
+        "baseTaxInr": 2000000,
+        "cess4Inr": 0,
+        "totalTaxInr": 2000000,
+        "effectiveRateBps": 2000
+      },
+      "sourceRefs": [
+        "https://www.incometaxindia.gov.in/"
+      ],
+      "derivation": [
+        "Equity STCG ₹1,00,000 Cess OFF -> ₹20,000.00 base only — Base 20% on ₹1L = ₹20,000; cess excluded"
+      ]
+    },
+    {
+      "id": "O19",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "in-capital-gains-fy2526",
+      "input": {
+        "assetType": "property",
+        "holdingMonths": "36",
+        "netGainInr": "1500000.00",
+        "exemptionStatus": "available",
+        "slabRatePct": "30",
+        "includeCess": "yes"
+      },
+      "expected": {
+        "isLongTerm": true,
+        "ltcgCutoffMonths": 24,
+        "exemptionUsedInr": 0,
+        "taxableGainInr": 150000000,
+        "baseRateBps": 1250,
+        "baseTaxInr": 18750000,
+        "cess4Inr": 750000,
+        "totalTaxInr": 19500000,
+        "effectiveRateBps": 1300
+      },
+      "sourceRefs": [
+        "https://www.incometaxindia.gov.in/"
+      ],
+      "derivation": [
+        "Property LTCG 36m ₹15,00,000 -> 12.5% + 4% cess = ₹1,95,000.00 — Property > 24m LTCG u/s 112: 12.5% flat = ₹1,87,500 + ₹7,500 cess = ₹1,95,000; no Sec 112A exemption"
+      ]
+    },
+    {
+      "id": "O20",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "in-capital-gains-fy2526",
+      "input": {
+        "assetType": "property",
+        "holdingMonths": "24",
+        "netGainInr": "1000000.00",
+        "exemptionStatus": "available",
+        "slabRatePct": "30",
+        "includeCess": "yes"
+      },
+      "expected": {
+        "isLongTerm": false,
+        "ltcgCutoffMonths": 24,
+        "exemptionUsedInr": 0,
+        "baseRateBps": 3000,
+        "baseTaxInr": 30000000,
+        "cess4Inr": 1200000,
+        "totalTaxInr": 31200000,
+        "effectiveRateBps": 3120
+      },
+      "sourceRefs": [
+        "https://www.incometaxindia.gov.in/"
+      ],
+      "derivation": [
+        "Property boundary 24m exact -> STCG at 30% slab + 4% cess — Exact 24m is NOT > 24m -> Property STCG at 30% slab = ₹3L + ₹12k cess = ₹3.12L"
+      ]
+    },
+    {
+      "id": "O21",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "in-capital-gains-fy2526",
+      "input": {
+        "assetType": "property",
+        "holdingMonths": "25",
+        "netGainInr": "1000000.00",
+        "exemptionStatus": "available",
+        "slabRatePct": "30",
+        "includeCess": "yes"
+      },
+      "expected": {
+        "isLongTerm": true,
+        "ltcgCutoffMonths": 24,
+        "baseRateBps": 1250,
+        "baseTaxInr": 12500000,
+        "cess4Inr": 500000,
+        "totalTaxInr": 13000000,
+        "effectiveRateBps": 1300
+      },
+      "sourceRefs": [
+        "https://www.incometaxindia.gov.in/"
+      ],
+      "derivation": [
+        "Property boundary 25m -> LTCG at 12.5% + 4% cess — 25m > 24m -> Property LTCG 12.5% = ₹1.25L + ₹5k cess = ₹1.30L"
+      ]
+    },
+    {
+      "id": "O22",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "in-capital-gains-fy2526",
+      "input": {
+        "assetType": "property",
+        "holdingMonths": "60",
+        "netGainInr": "5000000.00",
+        "exemptionStatus": "available",
+        "slabRatePct": "30",
+        "includeCess": "no"
+      },
+      "expected": {
+        "isLongTerm": true,
+        "baseTaxInr": 62500000,
+        "cess4Inr": 0,
+        "totalTaxInr": 62500000,
+        "effectiveRateBps": 1250
+      },
+      "sourceRefs": [
+        "https://www.incometaxindia.gov.in/"
+      ],
+      "derivation": [
+        "Property LTCG 60m ₹50,00,000 Cess OFF -> ₹6,25,000.00 — ₹50L * 12.5% = ₹6,25,000; cess excluded"
+      ]
+    },
+    {
+      "id": "O23",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "in-capital-gains-fy2526",
+      "input": {
+        "assetType": "property",
+        "holdingMonths": "18",
+        "netGainInr": "500000.00",
+        "exemptionStatus": "available",
+        "slabRatePct": "0",
+        "includeCess": "yes"
+      },
+      "expected": {
+        "isLongTerm": false,
+        "baseRateBps": 0,
+        "baseTaxInr": 0,
+        "cess4Inr": 0,
+        "totalTaxInr": 0,
+        "isFullyExempt": true
+      },
+      "sourceRefs": [
+        "https://www.incometaxindia.gov.in/"
+      ],
+      "derivation": [
+        "Property STCG 18m 0% slab ₹5,00,000 -> ₹0.00 — 0% slab -> ₹0 tax"
+      ]
+    },
+    {
+      "id": "O24",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "in-capital-gains-fy2526",
+      "input": {
+        "assetType": "property",
+        "holdingMonths": "18",
+        "netGainInr": "500000.00",
+        "exemptionStatus": "available",
+        "slabRatePct": "5",
+        "includeCess": "yes"
+      },
+      "expected": {
+        "isLongTerm": false,
+        "baseRateBps": 500,
+        "baseTaxInr": 2500000,
+        "cess4Inr": 100000,
+        "totalTaxInr": 2600000,
+        "effectiveRateBps": 520
+      },
+      "sourceRefs": [
+        "https://www.incometaxindia.gov.in/"
+      ],
+      "derivation": [
+        "Property STCG 18m 5% slab ₹5,00,000 -> ₹26,000.00 — ₹5L * 5% = ₹25,000 + ₹1,000 cess = ₹26,000"
+      ]
+    },
+    {
+      "id": "O25",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "in-capital-gains-fy2526",
+      "input": {
+        "assetType": "property",
+        "holdingMonths": "18",
+        "netGainInr": "500000.00",
+        "exemptionStatus": "available",
+        "slabRatePct": "10",
+        "includeCess": "yes"
+      },
+      "expected": {
+        "isLongTerm": false,
+        "baseRateBps": 1000,
+        "baseTaxInr": 5000000,
+        "cess4Inr": 200000,
+        "totalTaxInr": 5200000,
+        "effectiveRateBps": 1040
+      },
+      "sourceRefs": [
+        "https://www.incometaxindia.gov.in/"
+      ],
+      "derivation": [
+        "Property STCG 18m 10% slab ₹5,00,000 -> ₹52,000.00 — ₹5L * 10% = ₹50,000 + ₹2,000 cess = ₹52,000"
+      ]
+    },
+    {
+      "id": "O26",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "in-capital-gains-fy2526",
+      "input": {
+        "assetType": "property",
+        "holdingMonths": "18",
+        "netGainInr": "500000.00",
+        "exemptionStatus": "available",
+        "slabRatePct": "15",
+        "includeCess": "yes"
+      },
+      "expected": {
+        "isLongTerm": false,
+        "baseRateBps": 1500,
+        "baseTaxInr": 7500000,
+        "cess4Inr": 300000,
+        "totalTaxInr": 7800000,
+        "effectiveRateBps": 1560
+      },
+      "sourceRefs": [
+        "https://www.incometaxindia.gov.in/"
+      ],
+      "derivation": [
+        "Property STCG 18m 15% slab ₹5,00,000 -> ₹78,000.00 — ₹5L * 15% = ₹75,000 + ₹3,000 cess = ₹78,000"
+      ]
+    },
+    {
+      "id": "O27",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "in-capital-gains-fy2526",
+      "input": {
+        "assetType": "property",
+        "holdingMonths": "18",
+        "netGainInr": "500000.00",
+        "exemptionStatus": "available",
+        "slabRatePct": "20",
+        "includeCess": "yes"
+      },
+      "expected": {
+        "isLongTerm": false,
+        "baseRateBps": 2000,
+        "baseTaxInr": 10000000,
+        "cess4Inr": 400000,
+        "totalTaxInr": 10400000,
+        "effectiveRateBps": 2080
+      },
+      "sourceRefs": [
+        "https://www.incometaxindia.gov.in/"
+      ],
+      "derivation": [
+        "Property STCG 18m 20% slab ₹5,00,000 -> ₹1,04,000.00 — ₹5L * 20% = ₹1,00,000 + ₹4,000 cess = ₹1,04,000"
+      ]
+    },
+    {
+      "id": "O28",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "in-capital-gains-fy2526",
+      "input": {
+        "assetType": "property",
+        "holdingMonths": "18",
+        "netGainInr": "500000.00",
+        "exemptionStatus": "available",
+        "slabRatePct": "30",
+        "includeCess": "no"
+      },
+      "expected": {
+        "isLongTerm": false,
+        "baseRateBps": 3000,
+        "baseTaxInr": 15000000,
+        "cess4Inr": 0,
+        "totalTaxInr": 15000000,
+        "effectiveRateBps": 3000
+      },
+      "sourceRefs": [
+        "https://www.incometaxindia.gov.in/"
+      ],
+      "derivation": [
+        "Property STCG 18m 30% slab ₹5,00,000 Cess OFF -> ₹1,50,000.00 — ₹5L * 30% = ₹1,50,000; cess excluded"
+      ]
+    },
+    {
+      "id": "O29",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "in-capital-gains-fy2526",
+      "input": {
+        "assetType": "equity",
+        "holdingMonths": "36",
+        "netGainInr": "10000000.00",
+        "exemptionStatus": "available",
+        "slabRatePct": "30",
+        "includeCess": "yes"
+      },
+      "expected": {
+        "exemptionUsedInr": 12500000,
+        "taxableGainInr": 987500000,
+        "baseTaxInr": 123437500,
+        "cess4Inr": 4937500,
+        "totalTaxInr": 128375000,
+        "netGainAfterTaxInr": 871625000,
+        "effectiveRateBps": 1284
+      },
+      "sourceRefs": [
+        "https://www.incometaxindia.gov.in/"
+      ],
+      "derivation": [
+        "Large gain ₹1 Cr Equity LTCG -> ₹12,83,750.00 — Taxable ₹98,75,000 * 12.5% = ₹12,34,375 + ₹49,375 cess = ₹12,83,750"
+      ]
+    },
+    {
+      "id": "O30",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "in-capital-gains-fy2526",
+      "input": {
+        "assetType": "equity",
+        "holdingMonths": "10",
+        "netGainInr": "100000000.00",
+        "exemptionStatus": "available",
+        "slabRatePct": "30",
+        "includeCess": "yes"
+      },
+      "expected": {
+        "taxableGainInr": 10000000000,
+        "baseTaxInr": 2000000000,
+        "cess4Inr": 80000000,
+        "totalTaxInr": 2080000000,
+        "effectiveRateBps": 2080
+      },
+      "sourceRefs": [
+        "https://www.incometaxindia.gov.in/"
+      ],
+      "derivation": [
+        "Very large gain ₹10 Cr Equity STCG -> ₹2,08,00,000.00 — ₹10 Cr * 20% = ₹2 Cr + ₹8L cess = ₹2.08 Cr"
+      ]
+    },
+    {
+      "id": "O31",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "in-capital-gains-fy2526",
+      "input": {
+        "assetType": "equity",
+        "holdingMonths": "18",
+        "netGainInr": "125001.00",
+        "exemptionStatus": "available",
+        "slabRatePct": "30",
+        "includeCess": "yes"
+      },
+      "expected": {
+        "taxableGainInr": 100,
+        "baseTaxInr": 13,
+        "cess4Inr": 1,
+        "totalTaxInr": 14
+      },
+      "sourceRefs": [
+        "https://www.incometaxindia.gov.in/"
+      ],
+      "derivation": [
+        "HALF_UP paise rounding: Equity LTCG ₹1,25,001.00 -> ₹0.14 — 100 paise * 12.5% = 12.5 -> HALF_UP 13 paise; 13 * 4% = 0.52 -> HALF_UP 1 paise; total 14 paise"
+      ]
+    },
+    {
+      "id": "O32",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "in-capital-gains-fy2526",
+      "input": {
+        "assetType": "equity",
+        "holdingMonths": "6",
+        "netGainInr": "123.45",
+        "exemptionStatus": "available",
+        "slabRatePct": "30",
+        "includeCess": "yes"
+      },
+      "expected": {
+        "taxableGainInr": 12345,
+        "baseTaxInr": 2469,
+        "cess4Inr": 99,
+        "totalTaxInr": 2568
+      },
+      "sourceRefs": [
+        "https://www.incometaxindia.gov.in/"
+      ],
+      "derivation": [
+        "HALF_UP paise rounding: Equity STCG ₹123.45 -> ₹25.68 — 12345 * 20% = 2469 paise; 2469 * 4% = 98.76 -> HALF_UP 99 paise; total 2568 paise (₹25.68)"
+      ]
+    },
+    {
+      "id": "O33",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2024-07-23",
+      "ruleVersion": "in-capital-gains-fy2526",
+      "input": {
+        "assetType": "equity",
+        "holdingMonths": "18",
+        "netGainInr": "325000.00",
+        "exemptionStatus": "available",
+        "slabRatePct": "30",
+        "includeCess": "yes"
+      },
+      "expected": {
+        "baseTaxInr": 2500000,
+        "cess4Inr": 100000,
+        "totalTaxInr": 2600000
+      },
+      "sourceRefs": [
+        "https://www.incometaxindia.gov.in/"
+      ],
+      "derivation": [
+        "Active window start date 2024-07-23 (Finance No. 2 Act 2024) — First effective day 2024-07-23 applies 12.5% over ₹1.25L + 4% cess"
+      ]
+    },
+    {
+      "id": "O34",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2027-03-31",
+      "ruleVersion": "in-capital-gains-fy2526",
+      "input": {
+        "assetType": "equity",
+        "holdingMonths": "12",
+        "netGainInr": "100000.00",
+        "exemptionStatus": "available",
+        "slabRatePct": "30",
+        "includeCess": "yes"
+      },
+      "expected": {
+        "isLongTerm": false,
+        "baseTaxInr": 2000000,
+        "cess4Inr": 80000,
+        "totalTaxInr": 2080000
+      },
+      "sourceRefs": [
+        "https://www.incometaxindia.gov.in/"
+      ],
+      "derivation": [
+        "Active window end date 2027-03-31 (FY 2026-27 last day) — Last active day 2027-03-31 applies 20% STCG at exact 12m + 4% cess"
+      ]
+    }
+  ]
+}

@@ -1,250 +1,161 @@
-'use strict';
+/* Auto-generated single-engine calc.js by webapp-kit/tools/compile-calc.mjs (v1.2).
+ * Source of truth: tools/calculator-kit/descriptor.json -> calc-descriptor.js + calc-kit.js.
+ */
+(function (root, factory) {
+  const api = factory(root);
+  if (typeof module === 'object' && module.exports) {
+    module.exports = api;
+  }
+  root.inCapitalGainsCalc = api;
+})(typeof globalThis !== 'undefined' ? globalThis : this, (root) => {
+  'use strict';
 
-// India Capital Gains Tax Engine (Post-Union Budget 2024-25 / Finance (No. 2) Act, 2024).
-// Covers Listed Equity / Equity MF (STT paid) and Immovable Property (Land / Building).
-const EQUITY_STCG_RATE = 0.20;
-const EQUITY_LTCG_RATE = 0.125;
-const EQUITY_LTCG_EXEMPTION = 125000;
-const PROPERTY_LTCG_NO_INDEX_RATE = 0.125;
-const PROPERTY_LTCG_INDEX_RATE = 0.20;
-const CESS_RATE = 0.04;
-const SLAB_RATES = [0, 5, 10, 15, 20, 30];
+  const CK = (typeof module === 'object' && module.exports)
+    ? require('./calc-kit.js')
+    : root.CalculatorKit;
+  const DESC = (typeof module === 'object' && module.exports)
+    ? require('./calc-descriptor.js')
+    : root.CalculatorDescriptor;
 
-// Official CBDT Cost Inflation Index (CII) table (Base Year FY 2001-02 = 100).
-const CII_TABLE = Object.freeze({
-  '2001-02': 100,
-  '2002-03': 105,
-  '2003-04': 109,
-  '2004-05': 113,
-  '2005-06': 117,
-  '2006-07': 122,
-  '2007-08': 129,
-  '2008-09': 137,
-  '2009-10': 148,
-  '2010-11': 167,
-  '2011-12': 184,
-  '2012-13': 200,
-  '2013-14': 220,
-  '2014-15': 240,
-  '2015-16': 254,
-  '2016-17': 264,
-  '2017-18': 272,
-  '2018-19': 280,
-  '2019-20': 289,
-  '2020-21': 301,
-  '2021-22': 317,
-  '2022-23': 331,
-  '2023-24': 348,
-  '2024-25': 363,
-  '2025-26': 376,
-  '2026-27': 384
+  if (!CK || !DESC) {
+    throw new Error('in-capital-gains: calc-kit.js and calc-descriptor.js must be loaded before calc.js');
+  }
+
+  const engine = CK.createCalculatorEngine(DESC);
+
+  const LAW_META = Object.freeze({
+    ruleSetId: "in-capital-gains-fy2526",
+    region: "IN",
+    taxYear: 2026,
+    effectiveFrom: "2024-07-23",
+    effectiveTo: "2027-03-31",
+    reviewDue: "2027-04-01",
+    authority: "Income Tax Department of India (CBDT) & Ministry of Finance — Income Tax Act 1961 Sec 112A (12.5% LTCG > 12m over ₹1,25,000), Sec 111A (20% STCG <= 12m), Sec 112 (12.5% Property LTCG > 24m) + 4% Health & Education Cess",
+    officialUrl: "https://www.incometaxindia.gov.in/",
+    currency: "INR",
+    timeZone: "Asia/Kolkata"
+  });
+
+  const STORAGE_KEYS = Object.freeze({
+    stateV2: 'in-capital-gains-state-v2',
+    mirrorV2: 'in-capital-gains-mirror-v2',
+    optIn: 'in-capital-gains-optin-v2',
+    optInGen: 'in-capital-gains-optingen-v2',
+    lang: 'in-capital-gains-lang-v1'
+  });
+
+  const DEFAULTS = Object.freeze({
+  "assetType": "equity",
+  "holdingMonths": "18",
+  "netGainInr": "300000.00",
+  "exemptionStatus": "available",
+  "slabRatePct": "30",
+  "includeCess": "yes"
 });
 
-const CII_YEARS = Object.keys(CII_TABLE);
-const SALE_YEARS = ['2024-25', '2025-26', '2026-27'];
-
-function clampNumber(val, min, max, fallback) {
-  const n = Number(val);
-  if (!Number.isFinite(n)) return fallback;
-  return Math.min(max, Math.max(min, n));
-}
-
-function normalizeConfig(input = {}) {
-  const assetType = input.assetType === 'property' ? 'property' : 'equity';
-  const holdingTerm = input.holdingTerm === 'stcg' ? 'stcg' : 'ltcg';
-  const purchaseValue = Math.round(clampNumber(input.purchaseValue, 0, 10_000_000_000, 1_000_000));
-  const saleValue = Math.round(clampNumber(input.saleValue, 0, 10_000_000_000, 1_500_000));
-  const expenses = Math.round(clampNumber(input.expenses, 0, 10_000_000_000, 0));
-  const applyExemption = input.applyExemption !== false;
-  const slabRate = SLAB_RATES.includes(Number(input.slabRate)) ? Number(input.slabRate) : 30;
-  const acquiredBeforeCutoff = input.acquiredBeforeCutoff !== false;
-  let purchaseFy = Object.hasOwn(CII_TABLE, input.purchaseFy) ? input.purchaseFy : '2016-17';
-  const saleFy = SALE_YEARS.includes(input.saleFy) ? input.saleFy : '2025-26';
-  if (CII_YEARS.indexOf(purchaseFy) > CII_YEARS.indexOf(saleFy)) {
-    purchaseFy = saleFy;
+  const PRESETS = Object.freeze({
+  "equityLtcg": {
+    "assetType": "equity",
+    "holdingMonths": "18",
+    "netGainInr": "300000.00",
+    "exemptionStatus": "available",
+    "slabRatePct": "30",
+    "includeCess": "yes"
+  },
+  "equityStcg12m": {
+    "assetType": "equity",
+    "holdingMonths": "12",
+    "netGainInr": "100000.00",
+    "exemptionStatus": "available",
+    "slabRatePct": "30",
+    "includeCess": "yes"
+  },
+  "exempt125k": {
+    "assetType": "equity",
+    "holdingMonths": "18",
+    "netGainInr": "125000.00",
+    "exemptionStatus": "available",
+    "slabRatePct": "30",
+    "includeCess": "yes"
+  },
+  "propertyLtcg": {
+    "assetType": "property",
+    "holdingMonths": "36",
+    "netGainInr": "1500000.00",
+    "exemptionStatus": "available",
+    "slabRatePct": "30",
+    "includeCess": "yes"
   }
-  const includeCess = input.includeCess !== false;
-  return {
-    assetType,
-    holdingTerm,
-    purchaseValue,
-    saleValue,
-    expenses,
-    applyExemption,
-    slabRate,
-    acquiredBeforeCutoff,
-    purchaseFy,
-    saleFy,
-    includeCess
-  };
-}
+});
 
-// Deterministic Indian numbering comma formatting (e.g., 12,50,000) without ICU quirks.
-function formatIndianNumber(value) {
-  const rounded = Math.round(Math.abs(Number(value) || 0));
-  const str = String(rounded);
-  if (str.length <= 3) return str;
-  const lastThree = str.slice(-3);
-  const rest = str.slice(0, -3);
-  const grouped = rest.replace(/\B(?=(\d{2})+(?!\d))/g, ',');
-  return grouped + ',' + lastThree;
-}
+  const DEFAULT_EVAL_DATE = '2026-06-01';
 
-function formatINR(value) {
-  const num = Math.round(Number(value) || 0);
-  return (num < 0 ? '−₹' : '₹') + formatIndianNumber(num);
-}
+  function createDefaultRuntimeState() {
+    return { ...DEFAULTS };
+  }
 
-function formatShortINR(value) {
-  const num = Number(value) || 0;
-  const abs = Math.abs(num);
-  const sign = num < 0 ? '−' : '';
-  if (abs >= 10_000_000) return `${sign}₹${(abs / 10_000_000).toFixed(2)} Cr`;
-  if (abs >= 100_000) return `${sign}₹${(abs / 100_000).toFixed(2)} L`;
-  return formatINR(num);
-}
-
-function applyCess(baseTax, includeCess) {
-  const base = Math.round(baseTax);
-  const cess = includeCess ? Math.round(base * CESS_RATE) : 0;
-  return { baseTax: base, cess, totalTax: base + cess };
-}
-
-function calculateCapitalGains(input = {}) {
-  const cfg = normalizeConfig(input);
-  const grossGain = cfg.saleValue - cfg.purchaseValue - cfg.expenses;
-  const isLoss = grossGain <= 0;
-
-  let exemptionUsed = 0;
-  let taxableGain = Math.max(0, grossGain);
-  let baseRate = 0;
-  let baseTax = 0;
-  let cess = 0;
-  let totalTax = 0;
-  let comparison = null;
-  let status = 'taxable';
-
-  if (cfg.assetType === 'equity') {
-    if (cfg.holdingTerm === 'stcg') {
-      baseRate = EQUITY_STCG_RATE;
-      ({ baseTax, cess, totalTax } = applyCess(taxableGain * baseRate, cfg.includeCess));
-      status = isLoss ? 'loss' : 'stcg';
-    } else {
-      const limit = cfg.applyExemption ? EQUITY_LTCG_EXEMPTION : 0;
-      exemptionUsed = isLoss ? 0 : Math.min(grossGain, limit);
-      taxableGain = Math.max(0, grossGain - exemptionUsed);
-      baseRate = EQUITY_LTCG_RATE;
-      ({ baseTax, cess, totalTax } = applyCess(taxableGain * baseRate, cfg.includeCess));
-      if (isLoss) status = 'loss';
-      else if (taxableGain === 0) status = 'exempt';
-      else status = 'ltcg';
+  function normalizeOutputVal(v) {
+    if (typeof v === 'bigint') {
+      const n = Number(v);
+      return Number.isSafeInteger(n) ? n : v.toString();
     }
-  } else if (cfg.holdingTerm === 'stcg') {
-    baseRate = cfg.slabRate / 100;
-    ({ baseTax, cess, totalTax } = applyCess(taxableGain * baseRate, cfg.includeCess));
-    status = isLoss ? 'loss' : (cfg.slabRate === 0 ? 'exempt' : 'stcg');
-  } else {
-    // Property LTCG (>= 24 months)
-    const noIdxTaxable = Math.max(0, grossGain);
-    const noIdx = applyCess(noIdxTaxable * PROPERTY_LTCG_NO_INDEX_RATE, cfg.includeCess);
+    return v;
+  }
 
-    if (cfg.acquiredBeforeCutoff) {
-      const purchaseCii = CII_TABLE[cfg.purchaseFy];
-      const saleCii = CII_TABLE[cfg.saleFy];
-      const indexedPurchase = Math.round(cfg.purchaseValue * (saleCii / purchaseCii));
-      const indexedGainRaw = cfg.saleValue - indexedPurchase - cfg.expenses;
-      const idxTaxable = Math.max(0, indexedGainRaw);
-      const idx = applyCess(idxTaxable * PROPERTY_LTCG_INDEX_RATE, cfg.includeCess);
+  function evaluate(input, options) {
+    if (!input || typeof input !== 'object' || Array.isArray(input)) {
+      return { ok: false, reason: 'invalid-input', errorField: null, errors: [] };
+    }
+    const evalDate = (options && Object.prototype.hasOwnProperty.call(options, 'evaluationDate') && options.evaluationDate !== undefined)
+      ? options.evaluationDate
+      : DEFAULT_EVAL_DATE;
 
-      const indexedWins = idx.totalTax < noIdx.totalTax;
-      const tie = idx.totalTax === noIdx.totalTax;
-      const winner = indexedWins ? 'indexed' : 'without';
-      const savings = Math.abs(noIdx.totalTax - idx.totalTax);
-
-      comparison = {
-        purchaseCii,
-        saleCii,
-        indexedPurchase,
-        indexedGainRaw,
-        without: {
-          rate: PROPERTY_LTCG_NO_INDEX_RATE,
-          taxableGain: noIdxTaxable,
-          ...noIdx
-        },
-        indexed: {
-          rate: PROPERTY_LTCG_INDEX_RATE,
-          taxableGain: idxTaxable,
-          indexedLossNote: indexedGainRaw < 0,
-          ...idx
-        },
-        winner,
-        tie,
-        savings
+    const res = engine.evaluate(input, { evaluationDate: evalDate });
+    if (!res || !res.actionsAllowed) {
+      const firstErr = Array.isArray(res?.errors) && res.errors.length ? res.errors[0] : null;
+      return {
+        ok: false,
+        reason: res?.reason || firstErr?.code || 'validation-error',
+        errorField: res?.errorField || firstErr?.field || (res?.reason === 'invalid-evaluation-date' ? 'evaluationDate' : null),
+        errors: res?.errors || []
       };
-
-      if (indexedWins) {
-        taxableGain = idxTaxable;
-        baseRate = PROPERTY_LTCG_INDEX_RATE;
-        baseTax = idx.baseTax;
-        cess = idx.cess;
-        totalTax = idx.totalTax;
-      } else {
-        taxableGain = noIdxTaxable;
-        baseRate = PROPERTY_LTCG_NO_INDEX_RATE;
-        baseTax = noIdx.baseTax;
-        cess = noIdx.cess;
-        totalTax = noIdx.totalTax;
-      }
-      if (isLoss) status = 'loss';
-      else if (totalTax === 0) status = 'exempt';
-      else status = indexedWins ? 'indexedWins' : 'withoutWins';
-    } else {
-      taxableGain = noIdxTaxable;
-      baseRate = PROPERTY_LTCG_NO_INDEX_RATE;
-      baseTax = noIdx.baseTax;
-      cess = noIdx.cess;
-      totalTax = noIdx.totalTax;
-      status = isLoss ? 'loss' : 'ltcg';
     }
+
+    const out = {
+      ok: true,
+      ruleSetId: res.snapshot.ruleSetId,
+      evaluationDate: res.snapshot.evaluationDate
+    };
+    for (const [k, v] of Object.entries(res.snapshot.outputs || {})) {
+      out[k] = normalizeOutputVal(v);
+    }
+    return out;
   }
 
-  const netProceedsAfterTax = Math.max(0, cfg.saleValue - cfg.expenses - totalTax);
-  const netGainAfterTax = grossGain - totalTax;
-  const effectiveRateOnGain = grossGain > 0 ? (totalTax / grossGain) * 100 : 0;
+  function evaluateRuntimeWithDrafts(state, drafts, options) {
+    const merged = { ...(state || DEFAULTS), ...(drafts || {}) };
+    return evaluate(merged, options);
+  }
 
-  return {
-    config: cfg,
-    grossGain,
-    isLoss,
-    exemptionUsed,
-    taxableGain,
-    baseRate,
-    baseTax,
-    cess,
-    totalTax,
-    netProceedsAfterTax,
-    netGainAfterTax,
-    effectiveRateOnGain,
-    comparison,
-    status
-  };
-}
+  function isValidStateV2(raw) {
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return false;
+    for (const k of Object.keys(DEFAULTS)) {
+      if (!Object.prototype.hasOwnProperty.call(raw, k)) return false;
+      if (typeof raw[k] !== 'string' && typeof raw[k] !== 'number') return false;
+    }
+    return evaluate(raw).ok === true;
+  }
 
-if (typeof module !== 'undefined') {
-  module.exports = {
-    EQUITY_STCG_RATE,
-    EQUITY_LTCG_RATE,
-    EQUITY_LTCG_EXEMPTION,
-    PROPERTY_LTCG_NO_INDEX_RATE,
-    PROPERTY_LTCG_INDEX_RATE,
-    CESS_RATE,
-    SLAB_RATES,
-    CII_TABLE,
-    CII_YEARS,
-    SALE_YEARS,
-    normalizeConfig,
-    formatINR,
-    formatShortINR,
-    calculateCapitalGains
-  };
-}
+  return Object.freeze({
+    LAW_META,
+    STORAGE_KEYS,
+    DEFAULTS,
+    PRESETS,
+    DEFAULT_EVAL_DATE,
+    createDefaultRuntimeState,
+    isValidStateV2,
+    compute: evaluate,
+    computeInCapitalGains: evaluate,
+    evaluateRuntimeWithDrafts
+  });
+});

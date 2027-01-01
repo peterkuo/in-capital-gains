@@ -1,0 +1,245 @@
+{
+  "amount": {
+    "digits": 2,
+    "decimal": ".",
+    "group": ",",
+    "allowGrouping": false,
+    "allowSpaceGrouping": false,
+    "signed": false,
+    "empty": null,
+    "zero": 0,
+    "grouped": [
+      "3,00,000.00",
+      null
+    ],
+    "min": "0",
+    "max": "1000000000000",
+    "extra": [
+      [
+        "0",
+        0
+      ],
+      [
+        "125000",
+        12500000
+      ],
+      [
+        "125000.00",
+        12500000
+      ],
+      [
+        "325000.50",
+        32500050
+      ],
+      [
+        "-1.00",
+        null
+      ],
+      [
+        "100000.123",
+        null
+      ]
+    ],
+    "basis": "IN-CG-GAIN: Strict non-negative INR net capital gain parser (0.00..10000000000.00, 2 decimal places / paise, ungrouped, unsigned)"
+  },
+  "fields": {
+    "netGainInrField": {
+      "field": "netGainInr",
+      "outputId": "totalTaxInr",
+      "evaluationDate": "2026-06-01",
+      "valid": [
+        "325000.00",
+        2600000
+      ],
+      "cases": [
+        [
+          "",
+          null
+        ],
+        [
+          "-1.00",
+          null
+        ],
+        [
+          "10000000000.01",
+          null
+        ],
+        [
+          "3,00,000.00",
+          null
+        ],
+        [
+          "300000.123",
+          null
+        ]
+      ],
+      "basis": "Net realized capital gain in INR (0.00..10000000000.00, ungrouped, <=2dp)"
+    },
+    "holdingMonthsField": {
+      "field": "holdingMonths",
+      "outputId": "isLongTerm",
+      "evaluationDate": "2026-06-01",
+      "valid": [
+        "12",
+        false
+      ],
+      "cases": [
+        [
+          "",
+          null
+        ],
+        [
+          "-1",
+          null
+        ],
+        [
+          "1201",
+          null
+        ],
+        [
+          "12.5",
+          null
+        ],
+        [
+          "1,200",
+          null
+        ]
+      ],
+      "basis": "Holding period in integer months (0..1200); >12m LTCG for equity, >24m LTCG for property"
+    },
+    "assetTypeField": {
+      "field": "assetType",
+      "outputId": "ltcgCutoffMonths",
+      "evaluationDate": "2026-06-01",
+      "valid": [
+        "property",
+        24
+      ],
+      "cases": [
+        [
+          "",
+          null
+        ],
+        [
+          "gold",
+          null
+        ],
+        [
+          "debt_mf",
+          null
+        ]
+      ],
+      "basis": "Asset category enum (equity / property)"
+    },
+    "exemptionStatusField": {
+      "field": "exemptionStatus",
+      "outputId": "exemptionUsedInr",
+      "evaluationDate": "2026-06-01",
+      "valid": [
+        "exhausted",
+        0
+      ],
+      "cases": [
+        [
+          "",
+          null
+        ],
+        [
+          "partial",
+          null
+        ],
+        [
+          "true",
+          null
+        ]
+      ],
+      "basis": "Sec 112A ₹1,25,000 annual exemption enum (available / exhausted)"
+    },
+    "slabRatePctField": {
+      "field": "slabRatePct",
+      "outputId": "baseRateBps",
+      "evaluationDate": "2026-06-01",
+      "valid": [
+        "20",
+        1250
+      ],
+      "cases": [
+        [
+          "",
+          null
+        ],
+        [
+          "25",
+          null
+        ],
+        [
+          "40",
+          null
+        ]
+      ],
+      "basis": "Income tax slab rate enum for Property STCG (0/5/10/15/20/30)"
+    },
+    "includeCessField": {
+      "field": "includeCess",
+      "outputId": "cess4Inr",
+      "evaluationDate": "2026-06-01",
+      "valid": [
+        "no",
+        0
+      ],
+      "cases": [
+        [
+          "",
+          null
+        ],
+        [
+          "1",
+          null
+        ],
+        [
+          "true",
+          null
+        ]
+      ],
+      "basis": "4% Health & Education Cess enum (yes / no)"
+    }
+  },
+  "boundaries": {
+    "equity12MonthCutoff": {
+      "field": "holdingMonths",
+      "outputId": "isLongTerm",
+      "evaluationDate": "2026-06-01",
+      "before": [
+        "11",
+        false
+      ],
+      "at": [
+        "12",
+        false
+      ],
+      "after": [
+        "13",
+        true
+      ],
+      "basis": "Sec 111A/112A Listed Equity holding cliff: <= 12 months is STCG (20%); strictly > 12 months (13+) is LTCG (12.5%)"
+    },
+    "equity125kExemptionCliff": {
+      "field": "netGainInr",
+      "outputId": "taxableGainInr",
+      "evaluationDate": "2026-06-01",
+      "before": [
+        "124999.99",
+        0
+      ],
+      "at": [
+        "125000.00",
+        0
+      ],
+      "after": [
+        "125000.01",
+        1
+      ],
+      "basis": "Sec 112A annual exemption cliff: <= ₹1,25,000.00 has ₹0 taxable gain; ₹1,25,000.01 has ₹0.01 (1 paise) taxable gain"
+    }
+  }
+}

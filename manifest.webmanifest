@@ -1,12 +1,10 @@
 {
-  "name": "IN STCG & LTCG Tax Calc",
+  "name": "IN STCG & LTCG Tax Calc (India)",
   "short_name": "IN Cap Gains",
-  "lang": "en",
   "start_url": "./",
-  "scope": "./",
   "display": "standalone",
-  "background_color": "#f5f3ec",
-  "theme_color": "#f5f3ec",
+  "background_color": "#f7f7f4",
+  "theme_color": "#2f5746",
   "icons": [
     {
       "src": "./icons/app-192.png",

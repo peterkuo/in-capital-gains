@@ -1,0 +1,67 @@
+{
+  "schemaVersion": 1,
+  "status": "confirmed",
+  "device": "general",
+  "checkedVersion": "v003",
+  "sources": [
+    {
+      "id": "devices",
+      "kind": "approved",
+      "source": "webapp-kit/design.md",
+      "section": "適用範圍與裝置優先順序",
+      "scope": "印度 FY 2025-26 / 2026-27 資本利得稅（上市股票／股票型基金 LTCG > 12 個月超出 ₹1,25,000 免稅額課 12.5% u/s 112A、STCG <= 12 個月課 20% u/s 111A、不動產 > 24 個月課 12.5% u/s 112 或 <= 24 個月依所得稅級距、加計 4% Health & Education Cess）之英印繁三語桌機雙欄、手機觸控與 A4 列印",
+      "reason": "一般全裝置法規試算工具，支援桌機鍵鼠、手機觸控與離線單檔",
+      "version": "R219 r3"
+    }
+  ],
+  "tasks": [
+    {
+      "id": "in-capital-gains-fy2526",
+      "name": "輸入資產類別、持有月數、淨資本利得（INR）、Sec 112A ₹1.25L 免稅額狀態、房產短期所得稅級距與 4% Cess 開關，即時試算應納總稅額、基本稅額、4% 附加捐、稅後淨利得與有效稅率並匯出 CSV／A4",
+      "sources": [
+        "devices"
+      ],
+      "environments": [
+        {
+          "id": "phone",
+          "level": "primary",
+          "mobile": true,
+          "inputs": ["touch"],
+          "hardware": [],
+          "orientation": "portrait",
+          "css": { "min": [360, 740], "sample": [390, 844], "max": [1024, 1366] },
+          "dpr": [1],
+          "minimum": "觸控目標 ≥ 44px，360px 手機首屏摘要條無溢位截斷，即見預估總稅額、稅後淨利得與有效稅率",
+          "fallback": "保留完整數值輸入、四組情境預設與純文字複製區",
+          "reason": "印度投資人於手機快速確認 12 個月 STCG/LTCG 門檻、₹1.25L 免稅額與 4% Cess 應納稅額"
+        },
+        {
+          "id": "landscape",
+          "level": "primary",
+          "mobile": true,
+          "inputs": ["touch"],
+          "hardware": [],
+          "orientation": "landscape",
+          "css": { "min": [740, 360], "sample": [844, 390], "max": [1366, 1024] },
+          "dpr": [1],
+          "minimum": "橫向旋轉後無水平溢位或遮擋，所有按鈕熱區 ≥ 36px",
+          "fallback": "保留垂直捲動與完整輸入結果對應",
+          "reason": "行動裝置橫向檢視與平板分割畫面"
+        },
+        {
+          "id": "desktop",
+          "level": "primary",
+          "mobile": false,
+          "inputs": ["mouse", "keyboard"],
+          "hardware": [],
+          "orientation": "any",
+          "css": { "min": [640, 480], "sample": [1280, 800], "max": [1920, 1080] },
+          "dpr": [1],
+          "minimum": "1280×800 左輸入右結果雙欄一屏收盡，支援鍵盤輸入、CSV 匯出與乾淨 A4 列印",
+          "fallback": "窄視窗自動退回單欄堆疊，保留全部功能",
+          "reason": "桌面瀏覽器核對印度 Income Tax Act Sec 112A/111A/112 明細、4% Cess 與 A4 列印存檔"
+        }
+      ]
+    }
+  ]
+}

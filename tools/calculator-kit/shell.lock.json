@@ -1,0 +1,14 @@
+{
+  "shellVersion": "1.1.0-shell",
+  "slug": "in-capital-gains",
+  "defaultLang": "en",
+  "accent": "#2f5746",
+  "accentSoft": "#e6f0eb",
+  "hashes": {
+    "calc-shell.js": "b0179bcbbbf1a5904df55312889423a5b1330aedc36fe9255d317654d29b877f",
+    "sw.js": "602bc09a9ec4a9b75b01f7199ce0fb4c15bb5d719cd1c7b036f5adffacaee390",
+    "site.js": "95266a919544fd627373a8dd45bb7e4ae4497d53d90039e3a9bf7a71e3e54766",
+    "download.js": "56406f06ecd67d1190e9d02fb4a503276b43e87b792274d5a77c785054d35f81",
+    "style.css": "50838e9d6bd00b80eddfd10ef24b6e2a9305bc02c332c07dd2ba530adff19fb3"
+  }
+}

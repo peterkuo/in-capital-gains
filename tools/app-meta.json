@@ -1,0 +1,46 @@
+{
+  "slug": "in-capital-gains",
+  "region": "IN",
+  "defaultLang": "en",
+  "themeColor": "#2f5746",
+  "bgColor": "#f7f7f4",
+  "displayNameEn": "IN STCG & LTCG Tax Calc (India)",
+  "displayNameZh": "印度股票與房產資本利得稅",
+  "shortName": "IN Cap Gains Calc",
+  "descriptionEn": "Calculate India FY 2025-26 / 2026-27 capital gains tax offline: Listed Equity LTCG (>12m, 12.5% above ₹1,25,000 Sec 112A), STCG (<=12m, 20% Sec 111A), Property LTCG (>24m, 12.5%), and 4% Health & Education Cess.",
+  "langs": ["en", "hi", "zh-TW"],
+  "presets": {
+    "equityLtcg": {
+      "assetType": "equity",
+      "holdingMonths": "18",
+      "netGainInr": "300000.00",
+      "exemptionStatus": "available",
+      "slabRatePct": "30",
+      "includeCess": "yes"
+    },
+    "equityStcg12m": {
+      "assetType": "equity",
+      "holdingMonths": "12",
+      "netGainInr": "100000.00",
+      "exemptionStatus": "available",
+      "slabRatePct": "30",
+      "includeCess": "yes"
+    },
+    "exempt125k": {
+      "assetType": "equity",
+      "holdingMonths": "18",
+      "netGainInr": "125000.00",
+      "exemptionStatus": "available",
+      "slabRatePct": "30",
+      "includeCess": "yes"
+    },
+    "propertyLtcg": {
+      "assetType": "property",
+      "holdingMonths": "36",
+      "netGainInr": "1500000.00",
+      "exemptionStatus": "available",
+      "slabRatePct": "30",
+      "includeCess": "yes"
+    }
+  }
+}
